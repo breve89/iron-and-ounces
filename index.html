@@ -155,9 +155,11 @@ summary{cursor:pointer;padding-block:10px;font-weight:700;color:var(--accent)}
 </div>
 <canvas id="conf" hidden></canvas><div id="ach" role="status" hidden></div>
 <div class="float"><div id="timer" hidden></div><div id="toast" role="status" hidden></div></div>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// Firebase loads in the background so the app appears right away.
+window.IO_FB=(()=>{const V="https://www.gstatic.com/firebasejs/10.12.2/",L=n=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=V+n+".js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  return L("firebase-app-compat").then(()=>Promise.all([L("firebase-auth-compat"),L("firebase-firestore-compat")]))})();
+</script>
 <script>window.IO_FIREBASE={apiKey:"AIzaSyB4C18pvo_qNRWERJiFVeC9-qGOUOWBc18",authDomain:"feiq-8bde3.firebaseapp.com",projectId:"feiq-8bde3",storageBucket:"feiq-8bde3.firebasestorage.app",messagingSenderId:"41982025555",appId:"1:41982025555:web:eb2d14888d5eba1ce40ba6"};</script>
 <script>
 "use strict";
@@ -493,6 +495,7 @@ function localMode(note){
 }
 async function boot(){
   render();
+  if(!window.claude&&window.IO_FIREBASE&&!window.firebase&&window.IO_FB)await window.IO_FB.catch(()=>{});
   if(!window.claude||!claude.use){if(window.IO_FIREBASE&&window.firebase)return fbBoot();try{navigator.storage?.persist?.()}catch(e){}return localMode("Saved on this device only. Back up your code in Goals.")};
   claude.use("sample").then(s=>{sample=s;softRender()});
   const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
@@ -1499,7 +1502,7 @@ const FFS="uniform float hasSel;uniform float pulse;varying vec3 vC;varying vec3
 const WFS="uniform float hasSel;uniform float pulse;varying vec3 vC;varying vec3 vN;varying vec3 vV;varying float vS;void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),1.5);float k=mix(1.,mix(.3,1.45+pulse,vS),hasSel);gl_FragColor=vec4(vC*(.13+.55*f)*k,1.);}";
 function buildHolo(B){
   const T=THREE,cv=holo.querySelector("canvas");
-  const rd=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});rd.setPixelRatio(Math.min(2,devicePixelRatio||1));rd.setClearColor(0,0);
+  const rd=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});rd.setPixelRatio(Math.min(matchMedia("(pointer: coarse)").matches?1.5:2,devicePixelRatio||1));rd.setClearColor(0,0);
   const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,30),grp=new T.Group();sc.add(grp);grp.rotation.y=-.55;
   const pos=new T.BufferAttribute(B.P,3),nor=new T.BufferAttribute(B.N,3),col=new T.BufferAttribute(new Float32Array(B.nv*3),3),sel=new T.BufferAttribute(new Float32Array(B.nv),1);
   const geo=new T.BufferGeometry();geo.setAttribute("position",pos);geo.setAttribute("normal",nor);geo.setAttribute("hcol",col);geo.setAttribute("sel",sel);geo.setIndex(new T.BufferAttribute(B.tri,1));
@@ -1516,6 +1519,7 @@ function buildHolo(B){
   G={rd,sc,cam,grp,plat,depth,col,sel,U,Wt:B.Wt,nv:B.nv,ray:new T.Raycaster(),raf:0,last:0,lastUser:0,drag:null};
   const size=()=>{const w=holo.clientWidth,h=holo.clientHeight;if(!w||!h)return;rd.setSize(w,h,false);cam.aspect=w/h;const fit=Math.max(1,.58/cam.aspect);cam.position.set(0,1.0,3.85*fit);cam.lookAt(0,.88,0);cam.updateProjectionMatrix();if(!G.raf)rd.render(sc,cam)};
   G.size=size;new ResizeObserver(size).observe(holo);size();
+  G.vis=true;if(window.IntersectionObserver)new IntersectionObserver(es=>{G.vis=es[es.length-1].isIntersecting;if(G.vis)kick()}).observe(holo);
   cv.addEventListener("pointerdown",e=>{G.drag={x:e.clientX,r:grp.rotation.y,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(x){}});
   cv.addEventListener("pointermove",e=>{const d=G.drag;if(!d)return;const dx=e.clientX-d.x;if(Math.abs(dx)>5)d.moved=true;if(d.moved){grp.rotation.y=d.r+dx*.012;G.lastUser=performance.now();kick()}});
   cv.addEventListener("pointerup",e=>{const d=G.drag;G.drag=null;G.lastUser=performance.now();if(d&&!d.moved)pick(e)});
@@ -1530,14 +1534,14 @@ function pick(e){
   selectMuscle(best>=0&&bv>=.9?MK[best]:null);
 }
 function frame(t){
-  G.raf=0;if(!holo.isConnected||document.hidden)return;
+  G.raf=0;if(!holo.isConnected||document.hidden||!G.vis)return;
   const dt=Math.min(.05,(t-G.last)/1000||0);G.last=t;
   if(!G.drag&&!REDUCED&&t-G.lastUser>3500)G.grp.rotation.y+=dt*.28;
   if(!REDUCED)G.plat.rotation.y-=dt*.12;
   G.U.hasSel.value=selM?1:0;G.U.pulse.value=REDUCED?0:.3*Math.sin(t/220);
   G.rd.render(G.sc,G.cam);G.raf=requestAnimationFrame(frame);
 }
-function kick(){if(G&&!G.raf&&holo.isConnected&&!document.hidden){G.last=performance.now();G.raf=requestAnimationFrame(frame)}}
+function kick(){if(G&&!G.raf&&G.vis&&holo.isConnected&&!document.hidden){G.last=performance.now();G.raf=requestAnimationFrame(frame)}}
 function mcardHTML(m,L){
   const o=L[m],p=Math.round(o.t);
   return `<div class="row between" style="flex-wrap:nowrap"><span class="mname"><i></i>${esc(MUS[m])}</span><button class="x" id="mclose" data-act="mclose" aria-label="Close muscle details">×</button></div>
@@ -1765,7 +1769,8 @@ async function fbBoot(){
   const cfg={...window.IO_FIREBASE};
   // Sign-in pages are served through this site's own address (see _redirects), which keeps iPhone home screen sign-in working.
   if(cfg.useProxy&&/\.netlify\.app$/.test(location.hostname))cfg.authDomain=location.hostname;
-  delete cfg.useProxy;
+  if(cfg.ownAuth&&location.hostname===cfg.ownAuth)cfg.authDomain=location.hostname;
+  delete cfg.useProxy;delete cfg.ownAuth;
   try{firebase.initializeApp(cfg);await firebase.firestore().enablePersistence({synchronizeTabs:true}).catch(()=>{})}
   catch(e){return localMode("Sign-in isn't set up correctly, so your log is saved on this device only.")}
   const auth=firebase.auth();
