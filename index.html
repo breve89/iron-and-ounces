@@ -155,6 +155,10 @@ summary{cursor:pointer;padding-block:10px;font-weight:700;color:var(--accent)}
 </div>
 <canvas id="conf" hidden></canvas><div id="ach" role="status" hidden></div>
 <div class="float"><div id="timer" hidden></div><div id="toast" role="status" hidden></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>window.IO_FIREBASE={apiKey:"AIzaSyB4C18pvo_qNRWERJiFVeC9-qGOUOWBc18",authDomain:"feiq-8bde3.firebaseapp.com",projectId:"feiq-8bde3",storageBucket:"feiq-8bde3.firebasestorage.app",messagingSenderId:"41982025555",appId:"1:41982025555:web:eb2d14888d5eba1ce40ba6"};</script>
 <script>
 "use strict";
 /* ---------- reference data ---------- */
@@ -1765,7 +1769,8 @@ async function fbBoot(){
   try{firebase.initializeApp(cfg);await firebase.firestore().enablePersistence({synchronizeTabs:true}).catch(()=>{})}
   catch(e){return localMode("Sign-in isn't set up correctly, so your log is saved on this device only.")}
   const auth=firebase.auth();
-  auth.getRedirectResult().catch(e=>toast(signErr(e)));
+  // Only report a failed return from Google sign-in, not background checks that fail offline or on unsupported pages.
+  auth.getRedirectResult().catch(e=>{if(!["auth/network-request-failed","auth/operation-not-supported-in-this-environment","auth/web-storage-unsupported","auth/internal-error"].includes(e&&e.code))toast(signErr(e))});
   auth.onAuthStateChanged(u=>{
     if(u){if(fbUser&&fbUser.uid!==u.uid)return location.reload();if(!fbStarted)startFb(u);return}
     if(fbUser)return location.reload();
