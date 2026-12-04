@@ -184,6 +184,7 @@ window.IO_FB=(()=>{const V="https://www.gstatic.com/firebasejs/10.12.2/",L=n=>ne
   return L("firebase-app-compat").then(()=>Promise.all([L("firebase-auth-compat"),L("firebase-firestore-compat")]))})();
 </script>
 <script>window.IO_FIREBASE={ownAuth:"breve89.github.io",apiKey:"AIzaSyB4C18pvo_qNRWERJiFVeC9-qGOUOWBc18",authDomain:"feiq-8bde3.firebaseapp.com",projectId:"feiq-8bde3",storageBucket:"feiq-8bde3.firebasestorage.app",messagingSenderId:"41982025555",appId:"1:41982025555:web:eb2d14888d5eba1ce40ba6"};</script>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Iron & Ounces"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b1220">
 <script>
 "use strict";
 /* ---------- reference data ---------- */
@@ -1101,6 +1102,7 @@ function vGoals(){
   const T=targets(),n=(id,lab,v,min,max,ex="")=>`<label>${lab}<input id="p-${id}" data-p="${id}" type="number" inputmode="decimal" step="any" min="${min}" max="${max}" value="${v??""}" ${ex}></label>`,s=(id,lab,o,v)=>`<label>${lab}<select id="p-${id}" data-p="${id}">${opts(o,v)}</select></label>`;
   return `<section><h1>Goals</h1><div class="grid">${s("style","Lifting style",STYLES,P.style)}${s("goal","Main goal",GOALS,P.goal)}${s("level","Experience",{beg:"Beginner",mid:"Intermediate",adv:"Advanced"},P.level)}${s("equip","Equipment",EQUIP,P.equip)}${s("minutes","Time per workout",{30:"30 minutes",45:"45 minutes",60:"60 minutes",75:"75 minutes",90:"90 minutes"},P.minutes)}${s("deloadEvery","Deload week",{0:"Off",4:"Every 4th week",5:"Every 5th week",6:"Every 6th week",8:"Every 8th week"},String(+P.deloadEvery||0))}</div>
   <p class="small mute">${(()=>{const nx=nextDeload();return nx?(nx===thisMon()?"This week is a deload week.":`Next deload: the week of ${toDate(nx).toLocaleDateString(undefined,{month:"long",day:"numeric"})}.`)+" ":""})()}A deload is a lighter week of fewer sets at about 85% of your weight. The app also suggests one if your main lifts stall or fatigue builds up.</p>${P.style==="power"?`<p class="small mute">Main barbell lifts use 1 set of 5 at 85% of your max, then sets of 6–8 at 80%, adding 5 lb after each week you get the reps. Then loaded dips and chin-ups, then supersets for the pump. Based on workouts Dylan Shannon shares publicly and rearranged for five separate days. Not an official program.</p>`:""}</section>
+  ${pushCard()}
   ${vMaxes(n,s)}
   <section><h2>Body stats</h2>${P.setup?"":`<p class="mute">These are example stats. Change any of them to set your own.</p>`}<div class="grid">${s("sex","Sex (for calorie math)",{m:"Male",f:"Female",x:"Average of both"},P.sex)}${n("age","Age",P.age,13,100)}${n("ft","Height, feet",P.ft,3,8)}${n("inch","Height, inches",P.inch,0,11.9)}${n("weight","Weight (lb)",P.weight,60,900)}${s("activity","Activity outside of sleep",{1.2:"Desk job, little walking",1.375:"Light, 1–3 workouts a week",1.5:"Moderate, 4–5 workouts a week",1.725:"Active job plus training"},P.activity)}${n("kcal","Custom calorie target",P.kcal,800,8000,'placeholder="Calculated"')}</div></section>
   <section class="panel"><h2 class="num">${r0(T.kcal)} calories a day</h2><p class="num">${T.p} g protein, ${T.c} g carbs, ${T.f} g fat</p><p class="small mute">Estimated maintenance is ${r0(T.maint)} calories. ${P.kcal?"You set a custom target.":P.age<18&&P.goal==="fat"?"Under 18, the app keeps you at maintenance.":"The target is adjusted for your goal."} These are estimates from the Mifflin-St Jeor formula. Compare them with your weight trend after two weeks. Check with a doctor first if you have a medical condition or are pregnant.</p></section>
@@ -2027,13 +2029,51 @@ document.querySelector(".tabs").addEventListener("click",e=>{const a=e.target.cl
 let toastT,undoFn;
 function toast(t,undo){const el=document.getElementById("toast");el.innerHTML=`<span>${esc(t)}</span>${undo?'<button id="undo">Undo</button>':""}`;undoFn=undo;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,6000)}
 let restEnd=0,restI,rang=false,restLab="";
+/* ---------- lock-screen rest alerts (GitHub copy only): a push server sends the alert when rest ends ---------- */
+let pushSub=null,pushSt="",pushArmed=false,pushT,pseq=0;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const standalone=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+function pushId(){let v="";try{v=localStorage.getItem("ui-pushid")||"";if(!v){v="d-"+(crypto.randomUUID?crypto.randomUUID():uidn()+uidn()+uidn());localStorage.setItem("ui-pushid",v)}}catch(e){v=v||"d-"+uidn()+uidn()+uidn()}return v}
+async function pushInit(){
+  if(!window.IO_PUSH)return;
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){pushSt=isIOS&&!standalone()?"install":"nosupport";if(tab==="goals")render();return}
+  try{const reg=await navigator.serviceWorker.register("sw.js");pushSub=await reg.pushManager.getSubscription();pushSt=pushSub?"on":Notification.permission==="denied"?"denied":"off"}catch(e){pushSt="nosupport"}
+  if(tab==="goals")render();
+}
+function pushPost(path,b){if(!pushSub&&path==="/schedule")return Promise.resolve(null);pseq=Math.max(pseq+1,Date.now());
+  return fetch(IO_PUSH.url+path,{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({id:pushId(),seq:pseq,...b}),keepalive:true}).then(r=>r.json()).catch(()=>null)}
+function pushSync(){if(!pushSub)return;clearTimeout(pushT);pushT=setTimeout(()=>{
+  if(restEnd>Date.now()+2500){pushArmed=true;pushPost("/schedule",{at:restEnd,sub:pushSub.toJSON(),title:"Rest is over",body:restLab||"Time for your next set."})}
+  else if(pushArmed){pushArmed=false;pushPost("/cancel",{})}},300)}
+function keyBytes(k){const s=atob(k.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((k.length+3)%4));return Uint8Array.from(s,c=>c.charCodeAt(0))}
+async function pushOn(){
+  let perm;try{perm=await Notification.requestPermission()}catch(e){perm="default"}
+  if(perm!=="granted"){pushSt=perm==="denied"?"denied":"off";render();toast(perm==="denied"?"Notifications are blocked. Turn them on in Settings for this app.":"Alerts stay off. Tap the button again and choose Allow.");return}
+  try{const reg=await navigator.serviceWorker.ready;pushSub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(IO_PUSH.key)});pushSt="on";render();toast("Lock-screen alerts are on. Send a test to check it.")}
+  catch(e){pushSt="off";render();toast("Couldn't turn alerts on. Check your connection and try again.")}
+}
+async function pushOff(){const s=pushSub;pushSt="off";pushArmed=false;try{await pushPost("/cancel",{})}catch(e){}pushSub=null;render();try{await s?.unsubscribe()}catch(e){}toast("Lock-screen alerts are off.")}
+async function pushTest(){if(!pushSub)return;const r=await pushPost("/schedule",{at:Date.now()+10000,sub:pushSub.toJSON(),title:"Test alert",body:"This is how the end of a rest will look."});
+  toast(r&&r.ok?"Test alert in 10 seconds. Lock your phone now.":"Couldn't reach the alert server. Check your connection and try again.")}
+function pushCard(){
+  if(!window.IO_PUSH)return"";
+  const body={
+    "":`<p class="mute">Checking this device…</p>`,
+    install:`<p class="mute">iPhones only allow lock-screen alerts for apps on the Home Screen. In Safari, tap the Share button, then <b>Add to Home Screen</b>. Open Iron &amp; Ounces from the new icon, then come back here.</p>`,
+    nosupport:`<p class="mute">This browser can't receive push alerts. The timer still beeps while the app is open.</p>`,
+    denied:`<p class="mute">Notifications are blocked for this app. Turn them on in your phone's Settings under Notifications, then come back here.</p>`,
+    off:`<p class="mute">Get an alert on your lock screen when rest ends, so you can put your phone away between sets.</p><div><button class="primary" id="pushon" data-act="pushon">Turn on lock-screen alerts</button></div>`,
+    on:`<p class="mute">On for this device. When rest ends you get an alert, even with your phone locked.</p><div class="row"><button id="pushtest" data-act="pushtest">Send a test alert</button><button class="text" id="pushoff" data-act="pushoff">Turn off</button></div>`}[pushSt];
+  return `<section><h2>Rest alerts</h2>${body}</section>`;
+}
+
 const baseTitle=document.title;
 /* Keep the screen on during a workout so the rest timer and its alert reach you. It lets go 15 minutes after the last logged set. */
 let wl=null,wlUntil=0;
 async function keepAwake(extend){if(extend)wlUntil=Date.now()+15*60e3;if(wl||Date.now()>wlUntil||document.hidden||!navigator.wakeLock)return;try{wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}catch(e){}}
 setInterval(()=>{if(wl&&Date.now()>wlUntil){wl.release().catch(()=>{});wl=null}},30000);
 // The end time is saved, so the timer survives switching apps or a reload.
-function restSave(){try{restEnd?localStorage.setItem("ui-rest",JSON.stringify({e:restEnd,l:restLab})):localStorage.removeItem("ui-rest")}catch(e){}}
+function restSave(){pushSync();try{restEnd?localStorage.setItem("ui-rest",JSON.stringify({e:restEnd,l:restLab})):localStorage.removeItem("ui-rest")}catch(e){}}
 function stopRest(){clearInterval(restI);restEnd=0;restSave();const el=document.getElementById("timer");el.hidden=true;el.classList.remove("ring");document.title=baseTitle}
 function startRest(s,label){restEnd=Date.now()+s*1000;restLab=label||"";rang=false;restSave();keepAwake(true);if(sound)try{actx=actx||new AudioContext();actx.resume()}catch(e){}runRest()}
 function runRest(){
@@ -2042,6 +2082,7 @@ function runRest(){
   const tick=()=>{const n=Math.ceil((restEnd-Date.now())/1000),f=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`;
     document.getElementById("rt").textContent=n>0?`Rest ${f(n)}`:"Rest done. Next set.";document.getElementById("rnext").textContent=restLab;
     document.title=n>0?`${f(n)} rest · ${baseTitle}`:`Rest done · ${baseTitle}`;
+    if(n<=2&&pushArmed&&document.visibilityState==="visible"){clearTimeout(pushT);pushArmed=false;pushPost("/cancel",{})}
     if(n<=0&&!rang){rang=true;el.classList.add("ring");beep([880,880,1175]);try{navigator.vibrate?.([300,120,300])}catch(e){}}
     if(n<-20)stopRest()};
   tick();restI=setInterval(tick,250);
@@ -2050,9 +2091,10 @@ function runRest(){
 function nextUp(){const day=curDay();if(!day)return"";const log=W[wkey(today(),day)]?.ex||{};
   for(const x of plan(day)){const a=log[x.e.id]||[],n=Math.max(x.sets,a.length);for(let j=0;j<n;j++)if(!a[j]?.done)return `Next: ${x.e.name}, set ${j+1} of ${n}`}
   return"All sets done. Core and stretches are next."}
+pushInit();
 document.querySelector(".float").addEventListener("click",e=>{const id=e.target.id;if(id==="undo"){undoFn?.();document.getElementById("toast").hidden=true;render()}if(id==="rskip")stopRest();
   if((id==="rplus"||id==="rminus")&&restEnd){restEnd=id==="rplus"?Math.max(Date.now(),restEnd)+15000:Math.max(Date.now(),restEnd-15000);if(restEnd>Date.now()){rang=false;document.getElementById("timer").classList.remove("ring")}restSave()}});
-try{const r=JSON.parse(localStorage.getItem("ui-rest")||"null");if(r&&r.e>Date.now()-15000){restEnd=r.e;restLab=r.l||"";rang=r.e<Date.now();runRest()}else localStorage.removeItem("ui-rest")}catch(e){}
+try{const r=JSON.parse(localStorage.getItem("ui-rest")||"null");if(r&&r.e>Date.now()-15000){pushArmed=r.e>Date.now();restEnd=r.e;restLab=r.l||"";rang=r.e<Date.now();runRest()}else localStorage.removeItem("ui-rest")}catch(e){}
 const curDay=()=>{const s=P.week[new Date().getDay()];return split||(SPLITS[s]?s:null)};
 function setRec(ex,j){const day=curDay(),k=wkey(today(),day);const w=W[k]||(W[k]={date:today(),day,ex:{}});if(deloadDue())w.deload=true;const a=w.ex[ex]||(w.ex[ex]=[]);while(a.length<=j)a.push({w:"",r:"",done:false});return{k,s:a[j]}}
 const dayRec=d=>D[d]||(D[d]={foods:[]});
@@ -2069,6 +2111,7 @@ M.addEventListener("click",async e=>{
     case"wkoff":wkOff=+d.v;render();document.getElementById(wkOff?"wklast":"wkthis")?.focus();break;
     case"goweekly":wkOff=+d.v;jump="weekly";location.hash="progress";break;
     case"scan":openScan();break;
+    case"pushon":pushOn();break;case"pushoff":pushOff();break;case"pushtest":pushTest();break;
     case"sharew":openCard(d.k);break;
     case"mealopen":mealOpen=true;render();document.getElementById("ml-name")?.focus();break;
     case"mealcancel":mealOpen=false;render();document.getElementById("mealopen")?.focus();break;

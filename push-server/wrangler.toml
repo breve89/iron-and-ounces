@@ -1,0 +1,18 @@
+name = "iron-push"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://breve89.github.io"
+VAPID_SUBJECT = "https://breve89.github.io/iron-and-ounces/"
+VAPID_PUBLIC = "BOT9I0gZET_73Ym1HjFVfhfPVV8I72cloGUfopT9kS4-lAaMkZxTQnGOkvBrecVhPc2ps-b5h6y7N7AxkWHRmn0"
+# VAPID_PRIVATE is a secret: wrangler secret put VAPID_PRIVATE
+
+[[durable_objects.bindings]]
+name = "DEVICE"
+class_name = "Device"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Device"]
