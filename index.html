@@ -173,6 +173,9 @@ summary{cursor:pointer;padding-block:10px;font-weight:700;color:var(--accent)}
 .lbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;border:0;background:none;border-radius:0;text-align:left;font-weight:600;padding:8px 12px 8px 0}.lbtn:after{content:"›";margin-left:auto;color:var(--mute);font-size:18px;transition:transform .15s}.lrow.open .lbtn:after{transform:rotate(90deg);color:var(--accent)}
 .keys .kdot:before{width:7px;height:7px;border-radius:50%;opacity:.45}
 .adj{display:grid;gap:10px;padding:14px 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 12%,var(--panel)),var(--panel) 70%)}.adj p{margin:0}
+.wu{border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:4px 0 8px}.wu>summary{min-height:44px;display:flex;align-items:center;padding:8px 0}.wulist{display:grid;gap:2px;padding-bottom:6px}.wulist>div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.wu>p{margin:0 0 10px}
+.rir{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:2px 0 8px}.rir>span{font-size:13px;color:var(--mute);margin-right:2px}.rir button{min-width:44px;min-height:44px;padding:4px 10px;border-radius:999px;font-variant-numeric:tabular-nums}
+.rirset{display:flex;align-items:flex-start;gap:10px;font-size:15px;color:var(--ink);min-height:44px;padding-top:6px}.rirset input{width:22px;height:22px;min-height:22px;flex:none;margin:1px 0 0}.rirset span{display:grid;gap:2px}.rirset small{font-size:13px}
 .lpanel{display:grid;gap:12px;margin-top:12px}.ltable td.num{white-space:nowrap}.lpanel h3{margin:0}.lstats{grid-template-columns:repeat(3,minmax(0,1fr))}@media(min-width:640px){.lstats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:1px}
 @media(min-width:720px){header .wrap{padding-block:12px}.tabs{position:static;display:flex;gap:6px;background:none;border:0;padding:0}.tabs a{display:block;min-height:0;padding:11px 14px;border-radius:8px;background:#0003;color:#fff;font-size:13px}.tabs a i,.tabs a .icn{display:none!important}.tabs a[aria-current]{background:#fff;color:var(--stripe2)}.page{padding-bottom:110px}.float{bottom:20px}.swipe{grid-auto-columns:minmax(0,1fr)}}
@@ -483,7 +486,7 @@ const STYLES={power:"Powerbuilding, inspired by Dylan Shannon",std:"Standard bod
 const POWER={chest:"bench incdb dips cablefly~ lowfly dbfly",back:"dead wchin pulldown tbar cablepull~ face csrow dbpull",legs:"squat rdl lunge nordic legext~ calf",shoulders:"pushpress dbohp lat~ rear lyface",arms:"closebench skull~ altcurl french~ cablecurl hammer"};
 const WG={g:1,oz:28.3495,lb:453.592,kg:1000};
 const DEFAULT={style:"power",goal:"muscle",level:"mid",equip:"gym",minutes:60,sex:"m",age:30,ft:5,inch:10,weight:180,activity:1.5,kcal:null,setup:false,
-  m5Bench:null,m5Squat:null,mLat:null,rLat:12,mBench:null,rBench:1,mSquat:null,rSquat:1,mCurl:null,rCurl:1,curlType:"bar",mDead:null,rDead:1,mOhp:null,rOhp:1,week:["rest","chest","back","legs","shoulders","arms","rest"],swaps:{},adds:{},coreSw:{},kcalAdj:null,kcalNo:null,deloadEvery:6,dlStart:null,dlWeek:null,dlSkip:null,dlNo:null};
+  m5Bench:null,m5Squat:null,mLat:null,rLat:12,mBench:null,rBench:1,mSquat:null,rSquat:1,mCurl:null,rCurl:1,curlType:"bar",mDead:null,rDead:1,mOhp:null,rOhp:1,week:["rest","chest","back","legs","shoulders","arms","rest"],swaps:{},adds:{},coreSw:{},askRir:true,kcalAdj:null,kcalNo:null,deloadEvery:6,dlStart:null,dlWeek:null,dlSkip:null,dlNo:null};
 
 /* ---------- state and saving ---------- */
 let P={...DEFAULT},D={},W={},C=[],H={},R={},MEALS=[]; // profile, food days, workouts, saved foods, morning check-ins, cardio days, saved meals
@@ -630,7 +633,8 @@ function plan(day,base){
   if(base)return main;
   const ad=(P.adds?.[day]||[]).map((id,j)=>({e:EXM[id],j})).filter(o=>o.e&&o.e.day===day&&!main.some(x=>x.e===o.e));
   const all=main.concat(ad.map(({e,j})=>({e,slot:"a"+j,added:true,...scheme(e,false),pair:""})));
-  return deloadDue()?all.map(x=>({...x,sets:Math.max(2,Math.round(x.sets*.6)),top:0,deload:true})):all;
+  if(deloadDue())return all.map(x=>({...x,sets:Math.max(2,Math.round(x.sets*.6)),top:0,deload:true}));
+  return W[wkey(today(),day)]?.lite?all.map(x=>({...x,sets:Math.max(Math.min(2,x.sets),x.sets-1),top:0,lite:true})):all;
 }
 /* Form tips: how to set up, how to move, and the most common mistake. Most lifts share their movement's tips;
    lifts that move differently have their own. Each lift's own cue is shown first. */
@@ -730,7 +734,7 @@ function nextDeload(){const m=thisMon();for(let i=0;i<=12;i++){const d=shift(m,i
 // Main lifts whose best set hasn't gone up in the last 3 sessions.
 function stalled(){
   const out=[];for(const day in SPLITS){const x=plan(day,true)[0];if(!x)continue;const id=x.e.id,e1=w=>Math.max(0,...w.ex[id].filter(s=>s&&s.done&&+s.w>0).map(s=>oneRM(+s.w,+s.r)));
-    const ses=Object.values(W).filter(w=>w.day===day&&!w.deload&&w.date<today()&&w.ex?.[id]?.some(s=>s&&s.done)).sort((a,b)=>a.date<b.date?-1:1).slice(-4);
+    const ses=Object.values(W).filter(w=>w.day===day&&!w.deload&&!w.lite&&w.date<today()&&w.ex?.[id]?.some(s=>s&&s.done)).sort((a,b)=>a.date<b.date?-1:1).slice(-4);
     if(ses.length===4&&e1(ses[0])>0&&ses.slice(1).every(w=>e1(w)<=e1(ses[0])*1.005))out.push(x.e.name)}
   return out;
 }
@@ -744,9 +748,11 @@ function deloadHint(){
   return st.length>=2?`Your ${list} haven't gone up in 3 sessions.`:"Your fatigue is well above your fitness right now.";
 }
 // During a deload: about 85% of the usual weight, and stop each set with 3 or 4 reps left.
+// On a light day (low readiness): about 90%, rounded the same way.
 function sug(x,before,log){
-  const s=suggest(x,before,log);if(!x.deload)return s;
-  const lite=v=>{if(!(v>0))return v;const st=x.e.eq==="d"&&v<25?2.5:5;return Math.max(x.e.eq==="b"?45:st,Math.floor(v*.85/st+.01)*st)};
+  const s=suggest(x,before,log);if(!x.deload&&!x.lite)return s;
+  const lite=v=>{if(!(v>0))return v;const st=x.e.eq==="d"&&v<25?2.5:5;return Math.max(x.e.eq==="b"?45:st,Math.floor(v*(x.lite?.9:.85)/st+.01)*st)};
+  if(x.lite)return{...s,w:lite(s.w),tw:"",r:x.lo,text:s.w>0?"Light day: about 90% of your usual weight. Stop each set with 2 or 3 reps left.":"Light day: easy sets, stopping with 2 or 3 reps left."};
   return{...s,w:lite(s.w),tw:"",r:x.lo,text:s.w>0?`Deload week: about 85% of your usual weight. Stop each set with 3 or 4 reps left.`:`Deload week: easy sets, stopping well short of failure.`};
 }
 /* Starting weights: each lift's estimated max as a share of a max the person entered.
@@ -798,7 +804,7 @@ function vMaxes(n,s){
   ${any?`<details id="starts" open><summary>Your starting weights</summary><div class="scroll"><table><tr><th>Lift</th><th>Start with</th><th>Sets</th></tr>${Object.keys(SPLITS).map(d=>{const rows=plan(d).map(x=>({x,s:starting(x)})).filter(o=>o.s.w);return rows.length?`<tr><th colspan="3">${SPLITS[d][0]}</th></tr>`+rows.map(({x,s:o})=>`<tr><td>${x.e.name}</td><td>${o.tw?`${o.tw} lb top, then ${o.w} lb`:`${o.w} lb`}${wLabel(x.e)==="Pounds"?"":wLabel(x.e).slice(2)}${isDirect(x.e)?"":" (rough)"}</td><td>${x.top?`1 × ${x.top}, ${x.sets-1} × ${x.lo}–${x.hi}`:`${x.sets} × ${x.lo===x.hi?x.lo:x.lo+"–"+x.hi}`}</td></tr>`).join(""):""}).join("")}</table></div></details><p class="small mute">${P.style==="power"&&P.level!=="beg"?"Top sets are your own top set where you entered one, otherwise 85% of your max. On barbell lifts, back-off sets are 80%, from workouts Shannon posts. Main lifts marked rough use 10% less. Other lifts":"These"} leave about 2 reps in the tank. “Rough” weights are estimated from a different lift, and machines and cables vary between gyms. Start lighter if a warm-up set feels heavy. Once you log a lift, your own sets replace these.</p>`:""}</section>`;
 }
 function lastFor(id,before,top){
-  const ks=Object.keys(W).filter(k=>W[k].date<before&&!W[k].deload).sort().reverse();
+  const ks=Object.keys(W).filter(k=>W[k].date<before&&!W[k].deload&&!W[k].lite).sort().reverse();
   for(const k of ks){const s=W[k].ex?.[id]?.filter(x=>x&&x.done&&!!x.top===!!top);if(s&&s.length)return{date:W[k].date,sets:s}}
   return null;
 }
@@ -820,7 +826,10 @@ function suggestBack(x,before){
   const top=Math.max(...L.sets.map(s=>+s.w||0)),best=L.sets.filter(s=>(+s.w||0)===top),hit=best.length>=n&&best.every(s=>s.r>=(x.top?x.lo:x.hi));
   const last=`Last time (${nice(L.date)}): ${L.sets.map(s=>(s.w?s.w+"×":"")+s.r).join(", ")}.`,minr=Math.min(...best.map(s=>+s.r));
   if(x.e.eq==="w"&&!top){if(hit&&x.hi<=10&&(x.e.id==="dips"||x.e.id==="wchin"))return{w:5,r:x.lo,text:last+" You hit every rep, so try adding 5 lb."};return{w:"",r:Math.min(minr+1,30),text:last+" Add a rep to each set."}}
-  if(hit){const inc=x.top?5:incFor(x.e);return{w:top+inc,r:x.lo,text:`${last} You hit every rep, so go up ${inc} lb.`}}
+  if(hit){const inc=x.top?5:incFor(x.e),rs=best.map(s=>s.rir),known=rs.every(v=>typeof v==="number");
+    // Reps left (optional): every best set had 3+ left means it was easy; any set at 0 left was all-out.
+    if(known&&Math.min(...rs)>=3)return{w:top+inc*2,r:x.lo,text:`${last} That looked easy, so go up ${inc*2} lb.`};
+    return{w:top+inc,r:x.lo,text:`${last} You hit every rep, so go up ${inc} lb.${rs.includes(0)?" Last set was all-out.":""}`}}
   return{w:top,r:Math.max(1,Math.min(minr+1,x.hi)),text:last+" Same weight, add a rep."};
 }function plates(w){
   let s=(w-45)/2;if(!(w>=45))return null;const out=[];
@@ -974,6 +983,17 @@ function startHold(sec,side,name){
     if(side&&n<=sec&&!half){half=true;beep([660])}
     document.getElementById("rt").textContent=n>0?`${name}${side?(n>sec?" · first side":" · switch sides"):""} ${f(Math.max(0,left))}`:`${name} done`;
     if(n<=0&&!rang){rang=true;beep([880,880])}if(n<-6){clearInterval(restI);el.hidden=true}};tick();restI=setInterval(tick,500)}
+/* Warm-up sets: shown only, never logged. Barbell: empty bar, then 40/60/80% of the target. Dumbbells and machines: 50% and 75%. */
+const wuOpen=new Set();let rirAsk=null; // the set just logged, asking how many reps were left
+function warmups(e,t){
+  if(!(t>0)||e.eq==="w")return[];
+  if(e.eq==="b"){if(t<=45)return[];const out=[{w:45,r:10}];for(const [f,r] of [[.4,8],[.6,5],[.8,3]]){const w=Math.round(t*f/5)*5;if(w>45&&w<t&&!out.some(o=>o.w===w))out.push({w,r})}return out}
+  const st=e.eq==="d"&&t<25?2.5:5,out=[];for(const [f,r] of [[.5,10],[.75,5]]){const w=Math.max(st,Math.round(t*f/st)*st);if(w<t&&!out.some(o=>o.w===w))out.push({w,r})}return out;
+}
+function wuHTML(e,t){
+  const wu=warmups(e,t);if(!wu.length)return"";const hand=wLabel(e)==="Lb per hand"?" per hand":wLabel(e)==="Lb per side"?" per side":"",pl=e.eq==="b"&&!NOPLATE.includes(e.id);
+  return `<details class="wu" id="wu-${e.id}"${wuOpen.has(e.id)?" open":""}><summary>Warm-up sets</summary><div class="wulist">${wu.map(o=>{const p=pl?plates(o.w):null;return `<div><span class="num"><b>${pl&&o.w===45?"Empty bar":o.w+" lb"+hand}</b> × ${o.r}</span>${p?`<span class="small mute">${p.out.length?"Each side: "+p.out.join(" + "):"No plates"}</span>`:""}</div>`}).join("")}</div><p class="small mute">Rest about a minute between them. Warm-ups don't count as sets.</p></details>`;
+}
 function toggleList(field,id){const day=curDay(),k=wkey(today(),day),w=W[k]||(W[k]={date:today(),day,ex:{}}),a=new Set(w[field]||[]);if(a.has(id))a.delete(id);else a.add(id);w[field]=[...a];save("w-"+k);return a.has(id)}
 function vLift(){
   const sched=P.week[new Date().getDay()],day=split||(SPLITS[sched]?sched:null);
@@ -984,10 +1004,13 @@ function vLift(){
   const done=pl.reduce((n,x)=>n+(log[x.e.id]||[]).filter(s=>s.done).length,0),tot=pl.reduce((n,x)=>n+Math.max(x.sets,(log[x.e.id]||[]).length),0);
   const mins=Math.round((300+pl.reduce((t,x)=>t+x.sets*(x.rest+40)+45,0))/60);
   const dl=deloadDue(),hint=dl?null:deloadHint(),nx=dl?null:nextDeload();
-  const dlBox=dl?`<section class="dl"><div class="row between"><h2>Deload week</h2><span class="pill">Lighter</span></div><p class="mute">Fewer sets at about 85% of your usual weight, stopping each set with 3 or 4 reps left. Fatigue clears this week so you come back stronger next week.</p><div><button class="text" id="dlend" data-act="dlend">Train normally this week instead</button></div></section>`
-    :hint?`<section class="dl"><h2>Time for a deload?</h2><p class="mute">${esc(hint)} A lighter week usually gets progress moving again.</p><div class="row"><button class="primary" id="dlnow" data-act="dlnow">Make this a deload week</button><button id="dlno" data-act="dlno">Not now</button></div></section>`:"";
+  const Rd=readiness(),lite=W[k]?.lite;
+  const rdBox=dl?"":lite?`<section class="dl"><div class="row between"><h2>Light day</h2><span class="pill">Lighter</span></div><p class="mute">One set fewer per lift, no top set, and about 90% of your usual weight. Today's sets won't lower your future suggestions.</p><div><button class="text" id="liteoff" data-act="liteoff">Train as planned instead</button></div></section>`
+    :Rd&&Rd.s<55&&lite===undefined?`<section class="dl"><h2>Recovery is low today (score ${Rd.s}). Lighten the workout?</h2>${Rd.s<40?`<p class="mute">A walk or full rest may serve you better today.</p>`:""}<div class="row"><button class="primary" id="liteon" data-act="liteon">Lighten today</button><button id="liteno" data-act="liteno">Train as planned</button></div></section>`:"";
+  const dlBox=rdBox+(dl?`<section class="dl"><div class="row between"><h2>Deload week</h2><span class="pill">Lighter</span></div><p class="mute">Fewer sets at about 85% of your usual weight, stopping each set with 3 or 4 reps left. Fatigue clears this week so you come back stronger next week.</p><div><button class="text" id="dlend" data-act="dlend">Train normally this week instead</button></div></section>`
+    :hint?`<section class="dl"><h2>Time for a deload?</h2><p class="mute">${esc(hint)} A lighter week usually gets progress moving again.</p><div class="row"><button class="primary" id="dlnow" data-act="dlnow">Make this a deload week</button><button id="dlno" data-act="dlno">Not now</button></div></section>`:"");
   return setupNote()+maxNote()+dlBox+`<section><div class="row between"><h1>${SPLITS[day][0].replace(/s$/,"")} day</h1><span class="num mute">${done} of ${tot} sets done</span></div>${done?`<div><button id="sharew" data-act="sharew" data-k="${k}" class="scanb"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share workout</button></div>`:""}
-  <p class="mute">${GOALS[P.goal][0]}, about ${mins} minutes.${day===sched?"":" Not today's scheduled day."}${nx===shift(thisMon(),7)?" Next week is a deload week.":""} Start with 5 minutes of easy movement and 2 lighter sets of the first lift.</p>${nav}<div class="row small"><a href="#core" data-act="jumpto" data-v="core" class="text">Jump to core</a><a href="#stretch" data-act="jumpto" data-v="stretch" class="text">Jump to stretches</a></div></section>
+  <p class="mute">${GOALS[P.goal][0]}, about ${mins} minutes.${day===sched?"":" Not today's scheduled day."}${nx===shift(thisMon(),7)?" Next week is a deload week.":""} Start with 5 minutes of easy movement, then the warm-up sets below.</p>${nav}<div class="row small"><a href="#core" data-act="jumpto" data-v="core" class="text">Jump to core</a><a href="#stretch" data-act="jumpto" data-v="stretch" class="text">Jump to stretches</a></div></section>
   <section>${pl.map((x,i)=>{
     const s=sug(x,today(),log[x.e.id]),sets=log[x.e.id]||[],n=Math.max(x.sets,sets.length);
     const cw=[...sets].reverse().find(z=>z&&z.w)?.w||s.w;
@@ -995,11 +1018,12 @@ function vLift(){
     ${swapOpen?.day===day&&swapOpen.slot===x.slot?altsHTML(day,x,pl):""}${tipOpen?.day===day&&tipOpen.slot===x.slot&&tipOpen.ex===x.e.id?tipsHTML(x.e):""}
     <p class="num">${x.top?`1 top set of ${x.top}, then ${x.sets-1} sets of ${x.lo}–${x.hi}`:`${x.sets} sets of ${x.lo===x.hi?x.lo:x.lo+"–"+x.hi} reps`}, ${x.pair?`superset with ${x.pair.toLowerCase()}`:`rest ${x.rest} sec`}</p><p class="small mute">${x.e.cue}. ${esc(s.text)}</p>
     ${x.e.eq==="b"&&!NOPLATE.includes(x.e.id)?`<div class="load" id="load-${x.e.id}">${loadHTML(cw)}</div>`:""}
+    ${(()=>{const t=+(s.tw||s.w)||0;return i===0||(x.e.eq==="b"&&x.e.type==="c"&&t>=95)?wuHTML(x.e,t):""})()}
     <div class="set sethead"><span>Set</span><span>${wLabel(x.e)}</span><span>Reps</span><span></span></div>
     ${Array.from({length:n},(_,j)=>{const z=sets[j]||{},tp=!!x.top&&j===0,pw=tp?s.tw||"":s.w,pr=tp?x.top:s.r,a=`data-ex="${x.e.id}" data-j="${j}"`;return `<div class="set${z.done?" done":""}"><b class="num">${tp?"Top":j+1}</b>
       <input id="w-${x.e.id}-${j}" ${a} data-in="w" type="number" inputmode="decimal" min="0" step="any" aria-label="${x.e.name} set ${j+1} pounds" placeholder="${pw||(x.e.eq==="w"?"0":"lb")}" value="${esc(z.w??"")}">
       <input id="r-${x.e.id}-${j}" ${a} data-in="r" type="number" inputmode="numeric" min="0" aria-label="${x.e.name} set ${j+1} reps" placeholder="${pr}" value="${esc(z.r??"")}">
-      <button class="ok" id="ok-${x.e.id}-${j}" ${a} data-act="done" data-sw="${pw}" data-sr="${pr}" data-top="${tp?1:""}" data-rest="${x.rest}" data-eq="${x.e.eq}" aria-pressed="${!!z.done}">${z.done?"✓ Done":"Log set"}</button></div>`}).join("")}
+      <button class="ok" id="ok-${x.e.id}-${j}" ${a} data-act="done" data-sw="${pw}" data-sr="${pr}" data-top="${tp?1:""}" data-rest="${x.rest}" data-eq="${x.e.eq}" aria-pressed="${!!z.done}">${z.done?"✓ Done":"Log set"}</button></div>${z.done&&rirAsk&&rirAsk.ex===x.e.id&&rirAsk.j===j?`<div class="rir" role="group" aria-label="How many more reps could you have done?"><span>Reps left?</span>${[0,1,2,3,4].map(n=>`<button id="rir-${x.e.id}-${j}-${n}" data-act="rir" ${a} data-v="${n}" aria-label="${n===4?"4 or more":n} reps left">${n===4?"4+":n}</button>`).join("")}</div>`:""}`}).join("")}
     <div><button class="text" id="add-${x.e.id}" data-act="addset" data-ex="${x.e.id}" data-n="${n}">Add a set</button></div></article>`}).join("")}
   ${swapOpen?.day===day&&swapOpen.slot==="add"?altsHTML(day,null,pl):`<div><button id="addlift" data-act="addlift" data-day="${day}">+ Add a lift</button></div>`}
   ${P.goal==="fat"?`<div class="ex"><h3>Finisher</h3><p>15 minutes of brisk incline walking or cycling. You should be able to speak in short sentences.</p></div>`:""}</section>
@@ -1083,7 +1107,7 @@ function vDraft(){
 let liftOpen=null;
 // Best set per day for one lift, deloads left out. Bodyweight lifts never done with added weight track reps instead.
 function liftHist(id){
-  const e=EXM[id],ws=Object.values(W).filter(w=>!w.deload),by={};
+  const e=EXM[id],ws=Object.values(W).filter(w=>!w.deload&&!w.lite),by={};
   const weighted=e.eq!=="w"||ws.some(w=>(w.ex?.[id]||[]).some(s=>s&&s.done&&+s.w>0&&+s.r>0));
   for(const w of ws)for(const s of w.ex?.[id]||[]){
     if(!s||!s.done||!(+s.r>0)||(weighted&&!(+s.w>0)))continue;
@@ -1167,7 +1191,8 @@ function adjCard(where){
 function vGoals(){
   const T=targets(),n=(id,lab,v,min,max,ex="")=>`<label>${lab}<input id="p-${id}" data-p="${id}" type="number" inputmode="decimal" step="any" min="${min}" max="${max}" value="${v??""}" ${ex}></label>`,s=(id,lab,o,v)=>`<label>${lab}<select id="p-${id}" data-p="${id}">${opts(o,v)}</select></label>`;
   return `<section><h1>Goals</h1><div class="grid">${s("style","Lifting style",STYLES,P.style)}${s("goal","Main goal",GOALS,P.goal)}${s("level","Experience",{beg:"Beginner",mid:"Intermediate",adv:"Advanced"},P.level)}${s("equip","Equipment",EQUIP,P.equip)}${s("minutes","Time per workout",{30:"30 minutes",45:"45 minutes",60:"60 minutes",75:"75 minutes",90:"90 minutes"},P.minutes)}${s("deloadEvery","Deload week",{0:"Off",4:"Every 4th week",5:"Every 5th week",6:"Every 6th week",8:"Every 8th week"},String(+P.deloadEvery||0))}</div>
-  <p class="small mute">${(()=>{const nx=nextDeload();return nx?(nx===thisMon()?"This week is a deload week.":`Next deload: the week of ${toDate(nx).toLocaleDateString(undefined,{month:"long",day:"numeric"})}.`)+" ":""})()}A deload is a lighter week of fewer sets at about 85% of your weight. The app also suggests one if your main lifts stall or fatigue builds up.</p>${P.style==="power"?`<p class="small mute">Main barbell lifts use 1 set of 5 at 85% of your max, then sets of 6–8 at 80%, adding 5 lb after each week you get the reps. Then loaded dips and chin-ups, then supersets for the pump. Based on workouts Dylan Shannon shares publicly and rearranged for five separate days. Not an official program.</p>`:""}</section>
+  <p class="small mute">${(()=>{const nx=nextDeload();return nx?(nx===thisMon()?"This week is a deload week.":`Next deload: the week of ${toDate(nx).toLocaleDateString(undefined,{month:"long",day:"numeric"})}.`)+" ":""})()}A deload is a lighter week of fewer sets at about 85% of your weight. The app also suggests one if your main lifts stall or fatigue builds up.</p>
+  <label class="altchk rirset"><input type="checkbox" id="p-askRir"${P.askRir!==false?" checked":""}><span>Ask how many reps were left<small class="mute">After each set, tap how many more you could have done. It helps pick your next weight.</small></span></label>${P.style==="power"?`<p class="small mute">Main barbell lifts use 1 set of 5 at 85% of your max, then sets of 6–8 at 80%, adding 5 lb after each week you get the reps. Then loaded dips and chin-ups, then supersets for the pump. Based on workouts Dylan Shannon shares publicly and rearranged for five separate days. Not an official program.</p>`:""}</section>
   ${pushCard()}
   ${vMaxes(n,s)}
   <section><h2>Body stats</h2>${P.setup?"":`<p class="mute">These are example stats. Change any of them to set your own.</p>`}<div class="grid">${s("sex","Sex (for calorie math)",{m:"Male",f:"Female",x:"Average of both"},P.sex)}${n("age","Age",P.age,13,100)}${n("ft","Height, feet",P.ft,3,8)}${n("inch","Height, inches",P.inch,0,11.9)}${n("weight","Weight (lb)",P.weight,60,900)}${s("activity","Activity outside of sleep",{1.2:"Desk job, little walking",1.375:"Light, 1–3 workouts a week",1.5:"Moderate, 4–5 workouts a week",1.725:"Active job plus training"},P.activity)}${n("kcal","Custom calorie target",P.kcal,800,8000,'placeholder="Calculated"')}</div></section>
@@ -2210,6 +2235,9 @@ M.addEventListener("click",async e=>{
     case"wkoff":wkOff=+d.v;render();document.getElementById(wkOff?"wklast":"wkthis")?.focus();break;
     case"goweekly":wkOff=+d.v;jump="weekly";location.hash="progress";break;
     case"scan":openScan();break;
+    case"rir":{const {k,s}=setRec(d.ex,+d.j);s.rir=+d.v;rirAsk=null;save("w-"+k);render();document.getElementById(`ok-${d.ex}-${d.j}`)?.focus({preventScroll:true});break}
+    case"liteon":case"liteno":case"liteoff":{const day=curDay();if(!day)break;const k=wkey(today(),day),old=W[k]?.lite,w=W[k]||(W[k]={date:today(),day,ex:{}});w.lite=d.act==="liteon";save("w-"+k);render();
+      toast(w.lite?"Today is a light day.":"Training as planned today.",()=>{if(old===undefined)delete W[k].lite;else W[k].lite=old;save("w-"+k)});break}
     case"adjuse":{const a=adaptiveTarget();if(!a)break;const old={kcal:P.kcal,kcalAdj:P.kcalAdj};P.kcal=a.kcal;P.kcalAdj={date:today(),from:a.cur,to:a.kcal};save("profile");render();toast(`Your target is now ${Number(a.kcal).toLocaleString()} calories.`,()=>{P.kcal=old.kcal;P.kcalAdj=old.kcalAdj;save("profile")});break}
     case"adjno":{const old=P.kcalNo;P.kcalNo=thisMon();save("profile");render();toast("Hidden until next week.",()=>{P.kcalNo=old;save("profile")});break}
     case"liftchart":{liftOpen=liftOpen===d.id?null:d.id;render();const bt=document.getElementById("lift-"+d.id);bt?.focus({preventScroll:true});if(liftOpen)document.getElementById("lp")?.scrollIntoView({block:"nearest",behavior:REDUCED?"auto":"smooth"});break}
@@ -2241,7 +2269,8 @@ M.addEventListener("click",async e=>{
       if(s.done)s.done=false;else{
         if(s.w==="")s.w=d.sw===""?"":+d.sw;if(s.r==="")s.r=+d.sr;
         if(s.w===""&&d.eq!=="w"){save("w-"+k);render();document.getElementById(`w-${d.ex}-${d.j}`).focus();toast("Enter the weight you lifted.");return}
-        s.done=true;s.top=!!d.top;startRest(+d.rest,nextUp())}
+        s.done=true;s.top=!!d.top;rirAsk=P.askRir!==false?{ex:d.ex,j:+d.j}:null;startRest(+d.rest,nextUp())}
+      if(!s.done&&rirAsk&&rirAsk.ex===d.ex&&rirAsk.j===+d.j)rirAsk=null;
       save("w-"+k);render();break}
     case"addset":{const {k}=setRec(d.ex,+d.n);save("w-"+k);render();break}
     case"mview":mview=d.v;render();break;
@@ -2276,6 +2305,7 @@ M.addEventListener("input",e=>{
 M.addEventListener("paste",e=>{if(e.target.id!=="hpaste"||!ready)return;const v=e.clipboardData?.getData("text");if(!v)return;e.preventDefault();e.target.dataset.done="1";e.target.value="";e.target.blur();pasteHealth(v)});
 M.addEventListener("change",e=>{
   const t=e.target,d=t.dataset;if(!ready)return;
+  if(t.id==="p-askRir"){P.askRir=t.checked;if(!t.checked)rirAsk=null;save("profile");toast(t.checked?"You'll be asked after each set.":"You won't be asked after sets.");return}
   if(t.id==="altall"){swapAll=t.checked;render();document.getElementById("altall")?.focus();return}
   if(d.d==="key"){const x=draft[d.i];x.key=t.value;x.kind="exact";if(x.want){[x.amt,x.unit]=x.want;x.want=null}fit(x);document.getElementById("draft").innerHTML=vDraft()}
   if(d.d==="unit"){draft[d.i].unit=t.value;document.getElementById("draft").innerHTML=vDraft()}
@@ -2288,7 +2318,7 @@ M.addEventListener("change",e=>{
   if(d.wk){P.week=P.week.map((x,i)=>i===+d.wk?t.value:x);split=null;save("profile");render();toast("Weekly split updated")}
 });
 M.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.p)e.target.blur()});
-M.addEventListener("toggle",e=>{if(e.target.id==="recd")try{localStorage.setItem("ui-health-open",e.target.open?"1":"0")}catch(err){}},true);
+M.addEventListener("toggle",e=>{const t=e.target;if(t.classList?.contains("wu")){const id=t.id.slice(3);if(t.open)wuOpen.add(id);else wuOpen.delete(id)}if(t.id==="recd")try{localStorage.setItem("ui-health-open",e.target.open?"1":"0")}catch(err){}},true);
 M.addEventListener("submit",e=>{
   e.preventDefault();if(!ready)return;
   if(e.target.id==="ciform")return saveCheckin();if(e.target.id==="cdform")return saveCardio();
@@ -2314,13 +2344,14 @@ function importCode(text){
     else if(k==="adds"){if(v&&typeof v==="object"){NP.adds={};for(const s in SPLITS)if(Array.isArray(v[s]))NP.adds[s]=v[s].filter(id=>EXM[id]&&EXM[id].day===s).slice(0,8)}}
     else if(k==="swaps"){if(v&&typeof v==="object"){NP.swaps={};for(const s in SPLITS)if(v[s]&&typeof v[s]==="object"){NP.swaps[s]={};for(const i in v[s])if(/^\d$/.test(i)&&EXM[v[s][i]]?.day===s)NP.swaps[s][i]=v[s][i]}}}
     else if(k==="setup")NP.setup=!!v;
+    else if(k==="askRir"){if(typeof v==="boolean")NP.askRir=v}
     else if(["dlStart","dlWeek","dlSkip","dlNo","kcalNo"].includes(k)){if(v===null||(typeof v==="string"&&date(v)))NP[k]=v}
     else if(k==="kcalAdj"){if(v===null)NP[k]=null;else if(v&&typeof v==="object"&&date(v.date)&&num(v.from,500,10000)&&num(v.to,500,10000))NP[k]={date:v.date,from:v.from,to:v.to}}
     else if(["style","goal","level","equip","sex","curlType"].includes(k)){const ok={style:STYLES,goal:GOALS,level:{beg:1,mid:1,adv:1},equip:EQUIP,sex:{m:1,f:1,x:1},curlType:{bar:1,db:1}}[k];if(Object.hasOwn(ok,v))NP[k]=v}
     else if(v===null&&d===null)NP[k]=null;else if(num(v,0,10000))NP[k]=v}
   const ND={},NW={};
   for(const d in o.D)if(date(d)){const x=o.D[d]||{},foods=(Array.isArray(x.foods)?x.foods:[]).filter(f=>f&&["amt","g","k","p","c","f"].every(k=>num(f[k],0,100000))&&UNAME[f.unit]).map(f=>({id:safe(f.id)?f.id:uidn(),name:str(f.name,120),amt:f.amt,unit:f.unit,g:f.g,k:f.k,p:f.p,c:f.c,f:f.f,est:!!f.est}));ND[d]={foods};if(num(x.weight,50,900))ND[d].weight=x.weight}
-  for(const k in o.W){const w=o.W[k];if(!w||!date(w.date)||!SPLITS[w.day])continue;const ex={};for(const id in w.ex||{})if(EXM[id]&&Array.isArray(w.ex[id]))ex[id]=w.ex[id].slice(0,30).map(s=>({w:num(s?.w,0,5000)?s.w:"",r:num(s?.r,0,1000)?s.r:"",done:!!s?.done,...(s?.top?{top:true}:{})}));const ids=(a,m)=>Array.isArray(a)?[...new Set(a.filter(id=>typeof id==="string"&&Object.hasOwn(m,id)))]:[];NW[wkey(w.date,w.day)]={date:w.date,day:w.day,ex,...(w.deload?{deload:true}:{}),...(w.core?{core:ids(w.core,COREM)}:{}),...(w.str?{str:ids(w.str,STRM)}:{})}}
+  for(const k in o.W){const w=o.W[k];if(!w||!date(w.date)||!SPLITS[w.day])continue;const ex={};for(const id in w.ex||{})if(EXM[id]&&Array.isArray(w.ex[id]))ex[id]=w.ex[id].slice(0,30).map(s=>({w:num(s?.w,0,5000)?s.w:"",r:num(s?.r,0,1000)?s.r:"",done:!!s?.done,...(s?.top?{top:true}:{}),...([0,1,2,3,4].includes(s?.rir)?{rir:s.rir}:{})}));const ids=(a,m)=>Array.isArray(a)?[...new Set(a.filter(id=>typeof id==="string"&&Object.hasOwn(m,id)))]:[];NW[wkey(w.date,w.day)]={date:w.date,day:w.day,ex,...(w.deload?{deload:true}:{}),...(typeof w.lite==="boolean"?{lite:w.lite}:{}),...(w.core?{core:ids(w.core,COREM)}:{}),...(w.str?{str:ids(w.str,STRM)}:{})}}
   const NC=o.C.slice(0,400).filter(f=>f&&["k","p","c","f"].every(k=>num(f[k],0,1000))&&f.name).map(f=>{const u={};for(const k of ["each","cup"])if(num(f.u?.[k],.1,5000))u[k]=f.u[k];const name=str(f.name,120);return{name,key:"my:"+name.toLowerCase(),al:[name],k:f.k,p:f.p,c:f.c,f:f.f,u,est:!!f.est,...(/^\d{6,14}$/.test(f.code)?{code:f.code}:{})}});
   const NH={},NR={};
   if(o.H&&typeof o.H==="object")for(const d in o.H)if(date(d)){const x=o.H[d]||{},v={};for(const [k,a,b] of [["sleep",0,16],["rhr",30,120],["hrv",5,250],["energy",1,5],["sore",1,5]])if(num(x[k],a,b))v[k]=x[k];NH[d]=v}
