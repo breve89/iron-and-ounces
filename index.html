@@ -610,7 +610,7 @@ const STYLES={power:"Powerbuilding, inspired by Dylan Shannon",std:"Standard bod
 const POWER={chest:"bench incdb dips cablefly~ lowfly dbfly",back:"dead wchin pulldown tbar cablepull~ face csrow dbpull",legs:"squat rdl lunge nordic legext~ calf",shoulders:"pushpress dbohp lat~ rear lyface",arms:"closebench skull~ altcurl french~ cablecurl hammer"};
 const WG={g:1,oz:28.3495,lb:453.592,kg:1000};
 const DEFAULT={style:"power",goal:"muscle",level:"mid",equip:"gym",minutes:60,sex:"m",age:30,ft:5,inch:10,weight:180,activity:1.5,kcal:null,setup:false,
-  m5Bench:null,m5Squat:null,mLat:null,rLat:12,mBench:null,rBench:1,mSquat:null,rSquat:1,mCurl:null,rCurl:1,curlType:"bar",mDead:null,rDead:1,mOhp:null,rOhp:1,week:["rest","chest","back","legs","shoulders","arms","rest"],swaps:{},adds:{},coreSw:{},askRir:true,kcalAdj:null,kcalNo:null,deloadEvery:6,dlStart:null,dlWeek:null,dlSkip:null,dlNo:null};
+  m5Bench:null,m5Squat:null,mLat:null,rLat:12,mBench:null,rBench:1,mSquat:null,rSquat:1,mCurl:null,rCurl:1,curlType:"bar",mDead:null,rDead:1,mOhp:null,rOhp:1,week:["rest","chest","back","legs","shoulders","arms","rest"],swaps:{},adds:{},coreSw:{},askRir:true,kcalAdj:null,kcalNo:null,deloadEvery:6,dlStart:null,dlWeek:null,dlSkip:null,dlNo:null,units:"lb",bar:null};
 
 /* ---------- state and saving ---------- */
 let P={...DEFAULT},D={},W={},C=[],H={},R={},MEALS=[]; // profile, food days, workouts, saved foods, morning check-ins, cardio days, saved meals
@@ -875,7 +875,7 @@ function deloadHint(){
 // On a light day (low readiness): about 90%, rounded the same way.
 function sug(x,before,log){
   const s=suggest(x,before,log);if(!x.deload&&!x.lite)return s;
-  const lite=v=>{if(!(v>0))return v;const st=x.e.eq==="d"&&v<25?2.5:5;return Math.max(x.e.eq==="b"?45:st,Math.floor(v*(x.lite?.9:.85)/st+.01)*st)};
+  const lite=v=>{if(!(v>0))return v;const st=wStep(x.e,v,true);return Math.max(x.e.eq==="b"?barLb():st,wRound(v*(x.lite?.9:.85),x.e,true,v))};
   if(x.lite)return{...s,w:lite(s.w),tw:"",r:x.lo,text:s.w>0?"Light day: about 90% of your usual weight. Stop each set with 2 or 3 reps left.":"Light day: easy sets, stopping with 2 or 3 reps left."};
   return{...s,w:lite(s.w),tw:"",r:x.lo,text:s.w>0?`Deload week: about 85% of your usual weight. Stop each set with 3 or 4 reps left.`:`Deload week: easy sets, stopping well short of failure.`};
 }
@@ -890,7 +890,25 @@ const SHARE={
  curl:"ezcurl 1,spider .32,conc .3,bayes .3,revcurl .65,ropehammer .7,wristcurl .3,curl 1,dbcurl .36,hammer .46,altcurl .42,cablecurl .85,preach .75"};
 const SH={};for(const b in SHARE)SHARE[b].split(",").forEach(x=>{const [id,r]=x.trim().split(" ");SH[id]=[b,+r]});
 const ONEDB=["goblet","dbpull","ohext","dbrow","svend","platefront","dbcalf"],SIDE=["cablefly","lowfly","cablelat","cabpress","hifly","leanlat","cablerear","singlepull","bayes"],NOPLATE=["landmine","meadows"];
-const wLabel=e=>e.eq==="w"?"Added lb":SIDE.includes(e.id)?"Lb per side":e.eq==="d"&&!ONEDB.includes(e.id)?"Lb per hand":"Pounds";
+/* ---------- units: saved weights are always pounds. Only what's shown and typed changes. ---------- */
+const KG=0.45359237;
+const isKg=()=>P.units==="kg",wU=()=>isKg()?"kg":"lb";
+const wv=lb=>isKg()?+lb*KG:+lb; // unrounded, for totals and charts
+// Rounded for display. A value typed in the shown unit comes back exactly; anything else rounds to 0.1.
+function wShow(lb){if(lb===""||lb==null||!isFinite(+lb))return lb;const v=wv(lb),two=Math.round(v*100)/100;return Math.abs(v-two)<1e-6?two:Math.round(v*10)/10}
+const wIn=v=>v===""||v==null?v:isKg()?+v/KG:+v; // typed value to pounds, not rounded
+const wTxt=lb=>`${wShow(lb)} ${wU()}`;
+// Progression jump, in pounds: 5 lb or 2.5 kg normally, 10 lb or 5 kg where incFor() gives 10,
+// 2.5 lb or 1.25 kg for light dumbbells (only when a reference weight is given).
+function wStep(e,ref,noBig,lightBelow=25){const light=!!e&&e.eq==="d"&&ref>0&&ref<lightBelow,big=!noBig&&!light&&!!e&&incFor(e)===10;return isKg()?(light?1.25:big?5:2.5)/KG:light?2.5:big?10:5}
+// Round a suggested weight to the nearest loadable weight in the shown unit. down: round down, with that tolerance.
+function wRound(lb,e,down,ref,lightBelow){if(!(lb>0))return lb;const st=wStep(e,ref??lb,true,lightBelow),n=down?Math.floor(lb/st+(down===true?.01:down)):Math.round(lb/st);return n*st}
+const BARS={"45lb":[45,"45 lb"],"35lb":[35,"35 lb"],"20kg":[20/KG,"20 kg"],"15kg":[15/KG,"15 kg"]};
+const barKey=()=>Object.hasOwn(BARS,P.bar||"")?P.bar:isKg()?"20kg":"45lb",barLb=()=>BARS[barKey()][0];
+const isBar=w=>Math.abs(+w-barLb())<1e-6;
+const wKind=e=>e.eq==="w"?"added":SIDE.includes(e.id)?"side":e.eq==="d"&&!ONEDB.includes(e.id)?"hand":"";
+const perTxt=e=>({side:" per side",hand:" per hand"})[wKind(e)]||"";
+const wLabel=e=>{const k=wKind(e),u=wU(),U=u[0].toUpperCase()+u.slice(1);return k==="added"?"Added "+u:k?`${U} per ${k}`:isKg()?"Kilograms":"Pounds"};
 const oneRM=(w,r)=>w>0?(r>1?w*(1+r/30):+w):0;
 function maxes(){
   const bench=oneRM(P.mBench,P.rBench)||oneRM(P.m5Bench,5),squat=oneRM(P.mSquat,P.rSquat)||oneRM(P.m5Squat,5),c=oneRM(P.mCurl,P.rCurl);
@@ -898,8 +916,8 @@ function maxes(){
 }
 function startW(e,reps,spare){
   const s=SH[e.id];if(!s)return"";const m=maxes()[s[0]]*s[1];if(!m)return"";
-  const w=m/(1+(reps+spare)/30),step=e.eq==="d"&&w<20?2.5:5,out=Math.floor(w/step+.1)*step;
-  if(e.eq==="b"&&out<45)return ["curl","skull","ezcurl","revcurl"].includes(e.id)?Math.max(10,out):""; // below an empty bar: no barbell suggestion
+  const w=m/(1+(reps+spare)/30),step=wStep(e,w,true,20),out=wRound(w,e,.1,w,20);
+  if(e.eq==="b"&&out<barLb()-1e-6)return ["curl","skull","ezcurl","revcurl"].includes(e.id)?Math.max(isKg()?5/KG:10,out):""; // below an empty bar: no barbell suggestion
   return Math.max(step,out);
 }
 const ENTERED={bench:["mBench","bench max"],squat:["mSquat","squat max"],curl:["mCurl","curl max"],lat:["mLat","lat pulldown"],dead:["mDead","deadlift max"],ohp:["mOhp","overhead press max"]};
@@ -911,36 +929,40 @@ const ownTop=x=>x.top===12&&x.e.id==="pulldown"?+P.mLat:x.top===5&&x.e.id==="ben
 function starting(x){
   if(!x.top)return{w:startW(x.e,x.hi,2)};
   const own=ownTop(x);
-  if(x.e.id==="pulldown")return{tw:own,w:Math.max(5,Math.floor(own*.94/5+.01)*5)};
+  if(x.e.id==="pulldown")return{tw:own,w:Math.max(wStep(x.e,0,true),wRound(own*.94,x.e,true))};
   // Posted loading: 5 reps at 85%, then 6-8 at 80%. Lifts estimated from another max start 10% lighter.
   const q=SH[x.e.id];if(!q)return{w:""};
-  const m=maxes()[q[0]]*q[1]*(isDirect(x.e)?1:.9),tw=own||Math.floor(m*.85/5+.01)*5;
-  if(!(tw>=45))return{tw:"",w:""};
-  return{tw,w:Math.min(tw,Math.max(45,Math.floor(m*.8/5+.01)*5))};
+  const m=maxes()[q[0]]*q[1]*(isDirect(x.e)?1:.9),tw=own||wRound(m*.85,x.e,true);
+  if(!(tw>=barLb()-1e-6))return{tw:"",w:""};
+  return{tw,w:Math.min(tw,Math.max(barLb(),wRound(m*.8,x.e,true)))};
 }
+// A weight field in Goals: shown and typed in the chosen unit, saved in pounds.
+const wn=(n,id,lab,v,min,max,ex="")=>n(id,lab,v==null?v:wShow(v),wShow(min),wShow(max),ex+' data-w="1"');
 function vMaxes(n,s){
-  const pair=(k,lab)=>n("m"+k,lab+" (lb)",P["m"+k],5,1500,'data-opt="1" placeholder="Not set"')+n("r"+k,"Reps at that weight",P["r"+k],1,20);
+  const pair=(k,lab)=>wn(n,"m"+k,`${lab} (${wU()})`,P["m"+k],5,1500,'data-opt="1" placeholder="Not set"')+n("r"+k,"Reps at that weight",P["r"+k],1,20);
   const opt='data-opt="1" placeholder="Not set"';
   const any=Object.values(maxes()).some(v=>v>0);
   return `<section><h2>Your maxes</h2><p class="mute">Enter the most you can lift with good form. If you haven't tested a 1-rep max, enter a weight and how many reps you got. If you know your top set of 5, it becomes your starting top set. Deadlift and overhead press are optional.</p>
-  <div class="grid">${pair("Bench","Bench press")}${pair("Squat","Squat")}${n("m5Bench","Bench top set of 5 (lb)",P.m5Bench,5,1500,opt)}${n("m5Squat","Squat top set of 5 (lb)",P.m5Squat,5,1500,opt)}${pair("Lat","Lat pulldown")}${pair("Curl","Curl")}${s("curlType","Curl type",{bar:"Barbell, total weight",db:"Dumbbell, one hand"},P.curlType)}</div>
+  <div class="grid">${pair("Bench","Bench press")}${pair("Squat","Squat")}${wn(n,"m5Bench",`Bench top set of 5 (${wU()})`,P.m5Bench,5,1500,opt)}${wn(n,"m5Squat",`Squat top set of 5 (${wU()})`,P.m5Squat,5,1500,opt)}${pair("Lat","Lat pulldown")}${pair("Curl","Curl")}${s("curlType","Curl type",{bar:"Barbell, total weight",db:"Dumbbell, one hand"},P.curlType)}</div>
   <div class="grid">${pair("Dead","Deadlift")}${pair("Ohp","Overhead press")}</div>
-  ${any?`<details id="starts" open><summary>Your starting weights</summary><div class="scroll"><table><tr><th>Lift</th><th>Start with</th><th>Sets</th></tr>${Object.keys(SPLITS).map(d=>{const rows=plan(d).map(x=>({x,s:starting(x)})).filter(o=>o.s.w);return rows.length?`<tr><th colspan="3">${SPLITS[d][0]}</th></tr>`+rows.map(({x,s:o})=>`<tr><td>${x.e.name}</td><td>${o.tw?`${o.tw} lb top, then ${o.w} lb`:`${o.w} lb`}${wLabel(x.e)==="Pounds"?"":wLabel(x.e).slice(2)}${isDirect(x.e)?"":" (rough)"}</td><td>${x.top?`1 × ${x.top}, ${x.sets-1} × ${x.lo}–${x.hi}`:`${x.sets} × ${x.lo===x.hi?x.lo:x.lo+"–"+x.hi}`}</td></tr>`).join(""):""}).join("")}</table></div></details><p class="small mute">${P.style==="power"&&P.level!=="beg"?"Top sets are your own top set where you entered one, otherwise 85% of your max. On barbell lifts, back-off sets are 80%, from workouts Shannon posts. Main lifts marked rough use 10% less. Other lifts":"These"} leave about 2 reps in the tank. “Rough” weights are estimated from a different lift, and machines and cables vary between gyms. Start lighter if a warm-up set feels heavy. Once you log a lift, your own sets replace these.</p>`:""}</section>`;
+  ${any?`<details id="starts" open><summary>Your starting weights</summary><div class="scroll"><table><tr><th>Lift</th><th>Start with</th><th>Sets</th></tr>${Object.keys(SPLITS).map(d=>{const rows=plan(d).map(x=>({x,s:starting(x)})).filter(o=>o.s.w);return rows.length?`<tr><th colspan="3">${SPLITS[d][0]}</th></tr>`+rows.map(({x,s:o})=>`<tr><td>${x.e.name}</td><td>${o.tw?`${wTxt(o.tw)} top, then ${wTxt(o.w)}`:wTxt(o.w)}${perTxt(x.e)}${isDirect(x.e)?"":" (rough)"}</td><td>${x.top?`1 × ${x.top}, ${x.sets-1} × ${x.lo}–${x.hi}`:`${x.sets} × ${x.lo===x.hi?x.lo:x.lo+"–"+x.hi}`}</td></tr>`).join(""):""}).join("")}</table></div></details><p class="small mute">${P.style==="power"&&P.level!=="beg"?"Top sets are your own top set where you entered one, otherwise 85% of your max. On barbell lifts, back-off sets are 80%, from workouts Shannon posts. Main lifts marked rough use 10% less. Other lifts":"These"} leave about 2 reps in the tank. “Rough” weights are estimated from a different lift, and machines and cables vary between gyms. Start lighter if a warm-up set feels heavy. Once you log a lift, your own sets replace these.</p>`:""}</section>`;
 }
 function lastFor(id,before,top){
   const ks=Object.keys(W).filter(k=>W[k].date<before&&!W[k].deload&&!W[k].lite).sort().reverse();
   for(const k of ks){const s=W[k].ex?.[id]?.filter(x=>x&&x.done&&!!x.top===!!top);if(s&&s.length)return{date:W[k].date,sets:s}}
   return null;
 }
+// In kg, a jump from a weight logged in pounds lands on a loadable kg weight. In lb, nothing changes.
+const prog=(lb,e)=>isKg()?wRound(lb,e):lb;
 const incFor=e=>e.id==="dead"||(e.day==="legs"&&e.type==="c")?10:5;
 function suggest(x,before,log){
   const r=suggestBack(x,before);if(!x.top)return r;
   const T=lastFor(x.e.id,before,true),now=log&&log[0]&&log[0].top&&log[0].done?+log[0].w:0;
-  if(T){const s=T.sets[0],up=+s.r>=x.top;r.tw=+s.w+(up?5:0);r.text=`Last top set (${nice(T.date)}): ${s.w}×${s.r}. ${up?"Go up 5 lb on the top set. ":"Same top weight until you get "+x.top+". "}`+(r.w?r.text:"")}
+  if(T){const s=T.sets[0],up=+s.r>=x.top,st=wStep(x.e,0,true);r.tw=up?prog(+s.w+st,x.e):+s.w;r.text=`Last top set (${nice(T.date)}): ${wShow(s.w)}×${s.r}. ${up?`Go up ${wTxt(st)} on the top set. `:"Same top weight until you get "+x.top+". "}`+(r.w?r.text:"")}
   else if(starting(x).tw){r.tw=starting(x).tw;r.text=`${isDirect(x.e)?"Starting":"Rough starting"} weight: ${ownTop(x)?"your own top set of "+x.top+", then "+(x.e.id==="pulldown"?"about 6% less":"80% of your max"):isDirect(x.e)?"85% of your "+basis(x.e)+" for the top set, then 80%":"estimated from your "+basis(x.e)+" and set lighter"}. Work up over a few lighter sets.`}
   else r.text="Work up over a few lighter sets to a hard but clean top set, then drop about 6% for the rest.";
   // Today's top set anchors back-off sets when there is no back-off history.
-  if(!r.w&&(now||r.tw)){const v=(now||r.tw)*.8/.85;r.w=Math.max(x.e.eq==="b"?45:5,Math.floor(v/5+.01)*5);if(!T&&(!now||now===starting(x).tw)){const q=starting(x).w;if(q)r.w=q}};
+  if(!r.w&&(now||r.tw)){const v=(now||r.tw)*.8/.85;r.w=Math.max(x.e.eq==="b"?barLb():wStep(x.e,0,true),wRound(v,x.e,true));if(!T&&(!now||now===starting(x).tw)){const q=starting(x).w;if(q)r.w=q}};
   return r;
 }
 function suggestBack(x,before){
@@ -948,22 +970,26 @@ function suggestBack(x,before){
   const L=lastFor(x.e.id,before),n=x.top?x.sets-1:x.sets;
   if(!L)return{w:x.top?"":st.w,r:st.w&&!x.top?x.hi:x.lo,text:st.w&&!x.top?(isDirect(x.e)?`Starting weight from your ${basis(x.e)}. Aim to finish with about 2 reps left.`:`Rough starting weight, estimated from your ${basis(x.e)}. Adjust so you finish with about 2 reps left.`):x.e.eq==="w"||x.top?"":"First time: pick a weight you could lift for about 2 more reps than the goal."};
   const top=Math.max(...L.sets.map(s=>+s.w||0)),best=L.sets.filter(s=>(+s.w||0)===top),hit=best.length>=n&&best.every(s=>s.r>=(x.top?x.lo:x.hi));
-  const last=`Last time (${nice(L.date)}): ${L.sets.map(s=>(s.w?s.w+"×":"")+s.r).join(", ")}.`,minr=Math.min(...best.map(s=>+s.r));
-  if(x.e.eq==="w"&&!top){if(hit&&x.hi<=10&&(x.e.id==="dips"||x.e.id==="wchin"))return{w:5,r:x.lo,text:last+" You hit every rep, so try adding 5 lb."};return{w:"",r:Math.min(minr+1,30),text:last+" Add a rep to each set."}}
-  if(hit){const inc=x.top?5:incFor(x.e),rs=best.map(s=>s.rir),known=rs.every(v=>typeof v==="number");
+  const last=`Last time (${nice(L.date)}): ${L.sets.map(s=>(s.w?wShow(s.w)+"×":"")+s.r).join(", ")}.`,minr=Math.min(...best.map(s=>+s.r));
+  if(x.e.eq==="w"&&!top){if(hit&&x.hi<=10&&(x.e.id==="dips"||x.e.id==="wchin")){const st=wStep(x.e);return{w:st,r:x.lo,text:last+` You hit every rep, so try adding ${wTxt(st)}.`}}return{w:"",r:Math.min(minr+1,30),text:last+" Add a rep to each set."}}
+  if(hit){const inc=x.top?wStep(x.e,0,true):wStep(x.e),rs=best.map(s=>s.rir),known=rs.every(v=>typeof v==="number");
     // Reps left (optional): every best set had 3+ left means it was easy; any set at 0 left was all-out.
-    if(known&&Math.min(...rs)>=3)return{w:top+inc*2,r:x.lo,text:`${last} That looked easy, so go up ${inc*2} lb.`};
-    return{w:top+inc,r:x.lo,text:`${last} You hit every rep, so go up ${inc} lb.${rs.includes(0)?" Last set was all-out.":""}`}}
+    if(known&&Math.min(...rs)>=3)return{w:prog(top+inc*2,x.e),r:x.lo,text:`${last} That looked easy, so go up ${wTxt(inc*2)}.`};
+    return{w:prog(top+inc,x.e),r:x.lo,text:`${last} You hit every rep, so go up ${wTxt(inc)}.${rs.includes(0)?" Last set was all-out.":""}`}}
   return{w:top,r:Math.max(1,Math.min(minr+1,x.hi)),text:last+" Same weight, add a rep."};
-}function plates(w){
-  let s=(w-45)/2;if(!(w>=45))return null;const out=[];
-  for(const p of [45,35,25,10,5,2.5])while(s>=p-.001){out.push(p);s-=p}
+}
+// Plates per side, in the shown unit, on the chosen bar. kg plates follow the standard colors.
+const PLATES={lb:[45,35,25,10,5,2.5],kg:[25,20,15,10,5,2.5,1.25]};
+function plates(w){
+  const bar=barLb();if(!(w>=bar-1e-6))return null;let s=Math.max(0,wv(w-bar)/2);const out=[];
+  for(const p of PLATES[wU()])while(s>=p-.001){out.push(p);s-=p}
   return{out,left:s>.01};
 }
-const PC={45:["blue",36],35:["yellow",32],25:["green",28],10:["ink",22],5:["grey",17],2.5:["grey",12]};
+const PC={45:["blue",36],35:["yellow",32],25:["green",28],10:["ink",22],5:["grey",17],2.5:["grey",12]},PCK={25:["red",38],20:["blue",36],15:["yellow",32],10:["green",28],5:["ink",20],2.5:["steel",15],1.25:["steel",12]};
 function loadHTML(w){
   const p=plates(+w);if(!p)return"";
-  return `<b></b>${p.out.map(x=>`<i style="height:${PC[x][1]}px;--c:var(--${PC[x][0]})"></i>`).join("")}<span class="small mute">${p.out.length?"Each side: "+p.out.join(" + "):"Empty 45 lb bar"}${p.left?" (closest load)":""}</span>`;
+  const pc=isKg()?PCK:PC;
+  return `<b></b>${p.out.map(x=>`<i style="height:${pc[x][1]}px;--c:var(--${pc[x][0]})"></i>`).join("")}<span class="small mute">${p.out.length?"Each side: "+p.out.join(" + "):`Empty ${BARS[barKey()][1]} bar`}${p.left?" (closest load)":""}</span>`;
 }
 
 /* ---------- food parsing ---------- */
@@ -1113,12 +1139,13 @@ function startHold(sec,side,name){
 const wuOpen=new Set();let rirAsk=null; // the set just logged, asking how many reps were left
 function warmups(e,t){
   if(!(t>0)||e.eq==="w")return[];
-  if(e.eq==="b"){if(t<=45)return[];const out=[{w:45,r:10}];for(const [f,r] of [[.4,8],[.6,5],[.8,3]]){const w=Math.round(t*f/5)*5;if(w>45&&w<t&&!out.some(o=>o.w===w))out.push({w,r})}return out}
-  const st=e.eq==="d"&&t<25?2.5:5,out=[];for(const [f,r] of [[.5,10],[.75,5]]){const w=Math.max(st,Math.round(t*f/st)*st);if(w<t&&!out.some(o=>o.w===w))out.push({w,r})}return out;
+  const near=(a,b)=>Math.abs(a-b)<1e-6;
+  if(e.eq==="b"){const bar=barLb();if(t<=bar+1e-6)return[];const out=[{w:bar,r:10}];for(const [f,r] of [[.4,8],[.6,5],[.8,3]]){const w=wRound(t*f,e);if(w>bar+1e-6&&w<t-1e-6&&!out.some(o=>near(o.w,w)))out.push({w,r})}return out}
+  const st=wStep(e,t,true),out=[];for(const [f,r] of [[.5,10],[.75,5]]){const w=Math.max(st,wRound(t*f,e,false,t));if(w<t-1e-6&&!out.some(o=>near(o.w,w)))out.push({w,r})}return out;
 }
 function wuHTML(e,t){
-  const wu=warmups(e,t);if(!wu.length)return"";const hand=wLabel(e)==="Lb per hand"?" per hand":wLabel(e)==="Lb per side"?" per side":"",pl=e.eq==="b"&&!NOPLATE.includes(e.id);
-  return `<details class="wu" id="wu-${e.id}"${wuOpen.has(e.id)?" open":""}><summary>Warm-up sets</summary><div class="wulist">${wu.map(o=>{const p=pl?plates(o.w):null;return `<div><span class="num"><b>${pl&&o.w===45?"Empty bar":o.w+" lb"+hand}</b> × ${o.r}</span>${p?`<span class="small mute">${p.out.length?"Each side: "+p.out.join(" + "):"No plates"}</span>`:""}</div>`}).join("")}</div><p class="small mute">Rest about a minute between them. Warm-ups don't count as sets.</p></details>`;
+  const wu=warmups(e,t);if(!wu.length)return"";const hand=perTxt(e),pl=e.eq==="b"&&!NOPLATE.includes(e.id);
+  return `<details class="wu" id="wu-${e.id}"${wuOpen.has(e.id)?" open":""}><summary>Warm-up sets</summary><div class="wulist">${wu.map(o=>{const p=pl?plates(o.w):null;return `<div><span class="num"><b>${pl&&isBar(o.w)?"Empty bar":wTxt(o.w)+hand}</b> × ${o.r}</span>${p?`<span class="small mute">${p.out.length?"Each side: "+p.out.join(" + "):"No plates"}</span>`:""}</div>`}).join("")}</div><p class="small mute">Rest about a minute between them. Warm-ups don't count as sets.</p></details>`;
 }
 function toggleList(field,id){const day=curDay(),k=wkey(today(),day),w=W[k]||(W[k]={date:today(),day,ex:{}}),a=new Set(w[field]||[]);if(a.has(id))a.delete(id);else a.add(id);w[field]=[...a];save("w-"+k);return a.has(id)}
 /* ---------- workout recap ---------- */
@@ -1142,14 +1169,14 @@ function recap(k){
     title:(SPLITS[w.day]?.[0]||"Workout").replace(/s$/,"")+" day"};
 }
 const recapReady=r=>!!r&&r.sets>0&&(!!r.w.finished||(r.planned>0&&r.sets>=r.planned));
-const setTxt=(z,bw)=>+z.w>0?`${esc(z.w)} lb × ${esc(z.r)}`:`${esc(z.r)} reps`;
+const setTxt=(z,bw)=>+z.w>0?`${wShow(z.w)} ${wU()} × ${esc(z.r)}`:`${esc(z.r)} reps`;
 function vRecap(r,inline){
   const w=r.w,lab=w.deload?"Deload":w.lite?"Light day":"",dn=(n,t)=>t?`${n} of ${t}`:`${n}`;
   return `<section class="panel recap"${inline?"":` id="recap"`}><div class="row between"><h2>${inline?esc(r.title)+" recap":"Workout recap"}</h2>${lab?`<span class="pill">${lab}</span>`:""}</div>
-  <div class="stats">${statTile(r.dur?fmtDur(r.dur):"–","Duration")+statTile(r.planned?`${r.sets}<small> / ${r.planned}</small>`:r.sets,"Sets")+statTile(r0(r.vol)+"<small> lb</small>","Volume")+statTile(r.prs.length,r.prs.length===1?"New best":"New bests")}</div>
+  <div class="stats">${statTile(r.dur?fmtDur(r.dur):"–","Duration")+statTile(r.planned?`${r.sets}<small> / ${r.planned}</small>`:r.sets,"Sets")+statTile(r0(wv(r.vol))+`<small> ${wU()}</small>`,"Volume")+statTile(r.prs.length,r.prs.length===1?"New best":"New bests")}</div>
   ${r.volCh!=null?`<p class="num ${r.volCh>=0?"up":"down"}"><b>Volume ${r.volCh>=0?"+":"−"}${Math.abs(Math.round(r.volCh))}%</b> vs last ${esc(r.title.toLowerCase())}</p>`:""}
   ${r.dur?"":`<p class="small mute">Duration shows once 2 sets are logged with a time.</p>`}
-  ${r.prs.length?`<div><div class="lab">New bests</div>${r.prs.map(l=>`<div class="item pr"><b>${esc(l.name)}</b><span class="num">${setTxt(l.top)}</span><span class="num up">+${r0(l.gain)} lb max</span></div>`).join("")}</div>`:""}
+  ${r.prs.length?`<div><div class="lab">New bests</div>${r.prs.map(l=>`<div class="item pr"><b>${esc(l.name)}</b><span class="num">${setTxt(l.top)}</span><span class="num up">+${r0(wv(l.gain))} ${wU()} max</span></div>`).join("")}</div>`:""}
   ${r.lifts.length?`<div><div class="lab">Top sets</div>${r.lifts.map(l=>`<div class="item"><b>${esc(l.name)}</b><span class="num">${setTxt(l.top)}</span></div>`).join("")}</div>`:""}
   <p class="small mute num">Core: ${dn(r.core,r.coreT)} done · Stretch: ${dn(r.str,r.strT)} done${lab?`. ${lab} sets don't count as new bests.`:""}</p></section>`;
 }
@@ -1181,9 +1208,9 @@ function vLift(){
     ${(()=>{const t=+(s.tw||s.w)||0;return i===0||(x.e.eq==="b"&&x.e.type==="c"&&t>=95)?wuHTML(x.e,t):""})()}
     <div class="set sethead"><span>Set</span><span>${wLabel(x.e)}</span><span>Reps</span><span></span></div>
     ${Array.from({length:n},(_,j)=>{const z=sets[j]||{},tp=!!x.top&&j===0,pw=tp?s.tw||"":s.w,pr=tp?x.top:s.r,a=`data-ex="${x.e.id}" data-j="${j}"`;return `<div class="set${z.done?" done":""}"><b class="num">${tp?"Top":j+1}</b>
-      <input id="w-${x.e.id}-${j}" ${a} data-in="w" type="number" inputmode="decimal" min="0" step="any" aria-label="${x.e.name} set ${j+1} pounds" placeholder="${pw||(x.e.eq==="w"?"0":"lb")}" value="${esc(z.w??"")}">
+      <input id="w-${x.e.id}-${j}" ${a} data-in="w" type="number" inputmode="decimal" min="0" step="any" aria-label="${x.e.name} set ${j+1} ${isKg()?"kilograms":"pounds"}" placeholder="${pw!==""&&pw!=null?wShow(pw):x.e.eq==="w"?"0":wU()}" value="${esc(wShow(z.w)??"")}">
       <input id="r-${x.e.id}-${j}" ${a} data-in="r" type="number" inputmode="numeric" min="0" aria-label="${x.e.name} set ${j+1} reps" placeholder="${pr}" value="${esc(z.r??"")}">
-      <button class="ok" id="ok-${x.e.id}-${j}" ${a} data-act="done" data-sw="${pw}" data-sr="${pr}" data-top="${tp?1:""}" data-rest="${x.rest}" data-eq="${x.e.eq}" aria-pressed="${!!z.done}">${z.done?"✓ Done":"Log set"}</button></div>${z.done&&rirAsk&&rirAsk.ex===x.e.id&&rirAsk.j===j?`<div class="rir" role="group" aria-label="How many more reps could you have done?"><span>Reps left?</span>${[0,1,2,3,4].map(n=>`<button id="rir-${x.e.id}-${j}-${n}" data-act="rir" ${a} data-v="${n}" aria-label="${n===4?"4 or more":n} reps left">${n===4?"4+":n}</button>`).join("")}</div>`:""}`}).join("")}
+      <button class="ok" id="ok-${x.e.id}-${j}" ${a} data-act="done" data-sw="${pw!==""&&pw!=null?wShow(pw):""}" data-sr="${pr}" data-top="${tp?1:""}" data-rest="${x.rest}" data-eq="${x.e.eq}" aria-pressed="${!!z.done}">${z.done?"✓ Done":"Log set"}</button></div>${z.done&&rirAsk&&rirAsk.ex===x.e.id&&rirAsk.j===j?`<div class="rir" role="group" aria-label="How many more reps could you have done?"><span>Reps left?</span>${[0,1,2,3,4].map(n=>`<button id="rir-${x.e.id}-${j}-${n}" data-act="rir" ${a} data-v="${n}" aria-label="${n===4?"4 or more":n} reps left">${n===4?"4+":n}</button>`).join("")}</div>`:""}`}).join("")}
     <div><button class="text" id="add-${x.e.id}" data-act="addset" data-ex="${x.e.id}" data-n="${n}">Add a set</button></div></article>`}).join("")}
   ${swapOpen?.day===day&&swapOpen.slot==="add"?altsHTML(day,null,pl):`<div><button id="addlift" data-act="addlift" data-day="${day}">+ Add a lift</button></div>`}
   ${P.goal==="fat"?`<div class="ex"><h3>Finisher</h3><p>15 minutes of brisk incline walking or cycling. You should be able to speak in short sentences.</p></div>`:""}
@@ -1324,31 +1351,31 @@ function liftHist(id){
   return{weighted,pts:Object.values(by).sort((a,b)=>a.d<b.d?-1:1)};
 }
 function vLiftPanel(id){
-  const e=EXM[id];if(!e)return"";const {weighted,pts}=liftHist(id),u=weighted?"lb":"reps",last=pts[pts.length-1],W0=cw()-36;
-  const fmt=v=>`${r0(v)} ${u}`,chg=days=>{const cut=shift(today(),-days),b=[...pts].reverse().find(p=>p.d<=cut);if(!b||!last||b===last)return"–";const v=Math.round(last.v-b.v);return `${v>0?"+":v<0?"−":""}${Math.abs(v)}<small> ${u}</small>`};
+  const e=EXM[id];if(!e)return"";const {weighted,pts}=liftHist(id),u=weighted?wU():"reps",cv=v=>weighted?wv(v):v,last=pts[pts.length-1],W0=cw()-36;
+  const fmt=v=>`${r0(cv(v))} ${u}`,chg=days=>{const cut=shift(today(),-days),b=[...pts].reverse().find(p=>p.d<=cut);if(!b||!last||b===last)return"–";const v=Math.round(cv(last.v)-cv(b.v));return `${v>0?"+":v<0?"−":""}${Math.abs(v)}<small> ${u}</small>`};
   const marks=[];let top=-1;pts.forEach((p,i)=>{if(p.v>top){if(i>0)marks.push(i);top=p.v}});
-  const set=p=>weighted?`${r1(p.w)} lb × ${p.r}`:`${p.r} reps`;
+  const set=p=>weighted?`${isKg()?wShow(p.w):r1(p.w)} ${wU()} × ${p.r}`:`${p.r} reps`;
   return `<div class="panel lpanel" id="lp"><div class="row between"><h3>${esc(e.name)}</h3><button class="text" id="lpclose" data-act="liftchart" data-id="${id}">Close</button></div>
-  ${pts.length?`<div class="stats lstats">${statTile(`${r0(last.v)}<small> ${u}</small>`,weighted?(e.eq==="w"?"Est. max, added lb":"Est. 1-rep max"):"Best reps now")+statTile(chg(28),"Last 4 weeks")+statTile(chg(84),"Last 12 weeks")}</div>
-  ${pts.length>1?vLine(W0,180,pts.map(p=>p.d),[{v:pts.map(p=>r1(p.v)),c:"var(--accent)",area:true,fmt:v=>fmt(v)}],{label:`${e.name}: ${weighted?"estimated 1-rep max":"best reps"} per session`,marks})+`<div class="keys"><span style="--c:var(--accent)">${weighted?"Est. 1-rep max":"Best reps"}</span><span style="--c:var(--good)">New best</span></div>`:`<p class="mute">Log this lift on one more day to see the chart.</p>`}
+  ${pts.length?`<div class="stats lstats">${statTile(`${r0(cv(last.v))}<small> ${u}</small>`,weighted?(e.eq==="w"?"Est. max, added "+wU():"Est. 1-rep max"):"Best reps now")+statTile(chg(28),"Last 4 weeks")+statTile(chg(84),"Last 12 weeks")}</div>
+  ${pts.length>1?vLine(W0,180,pts.map(p=>p.d),[{v:pts.map(p=>r1(cv(p.v))),c:"var(--accent)",area:true,fmt:v=>`${r0(v)} ${u}`}],{label:`${e.name}: ${weighted?"estimated 1-rep max":"best reps"} per session`,marks})+`<div class="keys"><span style="--c:var(--accent)">${weighted?"Est. 1-rep max":"Best reps"}</span><span style="--c:var(--good)">New best</span></div>`:`<p class="mute">Log this lift on one more day to see the chart.</p>`}
   <div class="lab">Last 5 sessions</div><div>${pts.slice(-5).reverse().map(p=>`<div class="item"><span>${nice(p.d)}</span><span class="num">${set(p)}</span>${weighted?`<span class="num mute">${fmt(p.v)}</span>`:""}</div>`).join("")}</div>
   <p class="small mute">${weighted?"Each point is your best set that day, turned into an estimated 1-rep max.":"No added weight logged, so this tracks your best reps each session."} Deload weeks are left out.</p>`
   :`<p class="mute">No sets logged outside deload weeks yet.</p>`}</div>`;
 }
 function vProgress(){
   const T=targets(),days=Array.from({length:14},(_,i)=>shift(today(),i-13)),cals=days.map(d=>totals(d).k);
-  const wts=weightTrend().slice(-60),wt=trendNote();
+  const wts=weightTrend().slice(-60).map(q=>isKg()?{...q,v:r1(q.v*KG),t:r1(q.t*KG)}:q),wt=trendNote();
   const logged=cals.filter(v=>v>0),avg=logged.length?logged.reduce((a,b)=>a+b,0)/logged.length:0;
   const best={},reps={};Object.values(W).forEach(w=>Object.entries(w.ex||{}).forEach(([id,ss])=>(ss||[]).filter(s=>s&&s.done&&s.r>0).forEach(s=>{if(s.w>0){const e=oneRM(+s.w,+s.r);if(!best[id]||e>best[id].e)best[id]={e,w:s.w,r:s.r,d:w.date}}else if(EXM[id]?.eq==="w"&&(!reps[id]||+s.r>reps[id]))reps[id]=+s.r})));
   const lifts=[...Object.entries(best).filter(([id])=>EXM[id]).sort((a,b)=>b[1].e-a[1].e),...Object.entries(reps).filter(([id])=>EXM[id]&&!best[id]).sort((a,b)=>b[1]-a[1]).map(([id,r])=>[id,{r,bw:true}])];
   if(liftOpen&&!lifts.some(([id])=>id===liftOpen))liftOpen=null;
   const hist=Object.entries(W).filter(([,w])=>Object.values(w.ex||{}).some(s=>s.some(z=>z&&z.done))).sort(([,a],[,b])=>b.date<a.date?-1:1).slice(0,10);
-  const gs=gameStats();return `<section><h1>Progress</h1><div class="stats">${statTile(r0(gs.points),"Total points")+statTile("Level "+gs.level,gs.pct+"% to next")+statTile(gs.streak,"Day streak")+statTile(gs.longest,"Best streak")}</div><div class="row" style="align-items:end"><label style="width:180px">Body weight today (lb)<input id="bw" type="number" inputmode="decimal" min="50" max="900" step="any" value="${D[today()]?.weight??""}"></label><button class="primary" id="savebw" data-act="bw">Save weight</button></div></section>
+  const gs=gameStats();return `<section><h1>Progress</h1><div class="stats">${statTile(r0(gs.points),"Total points")+statTile("Level "+gs.level,gs.pct+"% to next")+statTile(gs.streak,"Day streak")+statTile(gs.longest,"Best streak")}</div><div class="row" style="align-items:end"><label style="width:180px">Body weight today (${wU()})<input id="bw" type="number" inputmode="decimal" min="${wShow(50)}" max="${wShow(900)}" step="any" value="${wShow(D[today()]?.weight)??""}"></label><button class="primary" id="savebw" data-act="bw">Save weight</button></div></section>
   ${vWeekly()}
   <section><h2>Calories, last 14 days</h2><p class="mute">${logged.length?`Average ${r0(avg)} on the ${logged.length} ${logged.length===1?"day":"days"} you logged. Target ${r0(T.kcal)}.`:"Log food to fill this chart."}</p>${logged.length?chartBars(days,cals,T.kcal)+`<details id="caltable"><summary>Show as table</summary><div class="scroll"><table><tr><th>Day</th><th>Calories</th></tr>${days.map((d,i)=>`<tr><td>${nice(d)}</td><td>${cals[i]?r0(cals[i]):"Not logged"}</td></tr>`).join("")}</table></div></details>`:""}</section>
-  <section><h2>Body weight</h2>${wts.length>1?`<p class="mute num">${esc(wt)}</p>`+chartLine(wts)+`<div class="keys"><span style="--c:var(--accent)">7-day average</span><span class="kdot" style="--c:var(--accent)">Daily weigh-in</span></div>`+`<details id="wttable"><summary>Show as table</summary><div class="scroll"><table><tr><th>Day</th><th>Pounds</th></tr>${wts.map(x=>`<tr><td>${nice(x.d)}</td><td>${x.v}</td></tr>`).join("")}</table></div></details>`:`<p class="mute">Save your weight on two days to see the trend.</p>`}</section>
-  <section><h2>Best lifts</h2>${lifts.length?`<p class="small mute">Tap a lift to see your strength over time.</p><div class="scroll"><table class="ltable"><tr><th>Lift</th><th>Best set</th><th>Est. 1-rep max</th></tr>${lifts.map(([id,b])=>`<tr class="lrow${liftOpen===id?" open":""}" data-act="liftchart" data-id="${id}"><td><button class="lbtn" id="lift-${id}" data-act="liftchart" data-id="${id}" aria-expanded="${liftOpen===id}">${esc(EXM[id].name)}</button></td><td class="num">${b.bw?`${esc(b.r)} reps`:`${esc(b.w)} lb × ${esc(b.r)}`}</td><td class="num">${b.bw||EXM[id].eq==="w"?"–":r0(b.e)+" lb"}</td></tr>`).join("")}</table></div>${liftOpen?vLiftPanel(liftOpen):""}`:`<p class="mute">Your heaviest sets will appear here after your first workout.</p>`}</section>
-  <section><h2>Recent workouts</h2>${hist.length?`<p class="small mute">Tap a workout to see its recap.</p><div>${hist.map(([k,w])=>{const ss=Object.values(w.ex).flat().filter(s=>s&&s.done),open=recapOpen===k;return `<div class="hw"><button class="item hrow" id="hw-${esc(k)}" data-act="wrecap" data-k="${esc(k)}" aria-expanded="${open}"><span class="row">${SPLITS[w.day]?plate(w.day):""}<b>${SPLITS[w.day]?.[0]||""}</b></span><span class="mute">${nice(w.date)}</span><span class="num">${ss.length} sets, ${r0(ss.reduce((n,s)=>n+(+s.w||0)*(+s.r||0),0))} lb</span></button>${open?vRecap(recap(k),true):""}</div>`}).join("")}</div>`:`<p class="mute">No workouts logged yet.</p>`}</section>`+vAch(gs);
+  <section><h2>Body weight</h2>${wts.length>1?`<p class="mute num">${esc(wt)}</p>`+chartLine(wts)+`<div class="keys"><span style="--c:var(--accent)">7-day average</span><span class="kdot" style="--c:var(--accent)">Daily weigh-in</span></div>`+`<details id="wttable"><summary>Show as table</summary><div class="scroll"><table><tr><th>Day</th><th>${isKg()?"Kilograms":"Pounds"}</th></tr>${wts.map(x=>`<tr><td>${nice(x.d)}</td><td>${x.v}</td></tr>`).join("")}</table></div></details>`:`<p class="mute">Save your weight on two days to see the trend.</p>`}</section>
+  <section><h2>Best lifts</h2>${lifts.length?`<p class="small mute">Tap a lift to see your strength over time.</p><div class="scroll"><table class="ltable"><tr><th>Lift</th><th>Best set</th><th>Est. 1-rep max</th></tr>${lifts.map(([id,b])=>`<tr class="lrow${liftOpen===id?" open":""}" data-act="liftchart" data-id="${id}"><td><button class="lbtn" id="lift-${id}" data-act="liftchart" data-id="${id}" aria-expanded="${liftOpen===id}">${esc(EXM[id].name)}</button></td><td class="num">${b.bw?`${esc(b.r)} reps`:`${wShow(b.w)} ${wU()} × ${esc(b.r)}`}</td><td class="num">${b.bw||EXM[id].eq==="w"?"–":r0(wv(b.e))+" "+wU()}</td></tr>`).join("")}</table></div>${liftOpen?vLiftPanel(liftOpen):""}`:`<p class="mute">Your heaviest sets will appear here after your first workout.</p>`}</section>
+  <section><h2>Recent workouts</h2>${hist.length?`<p class="small mute">Tap a workout to see its recap.</p><div>${hist.map(([k,w])=>{const ss=Object.values(w.ex).flat().filter(s=>s&&s.done),open=recapOpen===k;return `<div class="hw"><button class="item hrow" id="hw-${esc(k)}" data-act="wrecap" data-k="${esc(k)}" aria-expanded="${open}"><span class="row">${SPLITS[w.day]?plate(w.day):""}<b>${SPLITS[w.day]?.[0]||""}</b></span><span class="mute">${nice(w.date)}</span><span class="num">${ss.length} sets, ${r0(wv(ss.reduce((n,s)=>n+(+s.w||0)*(+s.r||0),0)))} ${wU()}</span></button>${open?vRecap(recap(k),true):""}</div>`}).join("")}</div>`:`<p class="mute">No workouts logged yet.</p>`}</section>`+vAch(gs);
 }
 const cw=()=>Math.max(260,document.getElementById("main").clientWidth||600);
 const sd=s=>toDate(s).toLocaleDateString(undefined,{month:"numeric",day:"numeric"});
@@ -1367,19 +1394,19 @@ const dayGap=(a,b)=>Math.round((toDate(a)-toDate(b))/864e5);
 function trendNote(){
   const tr=weightTrend(),e=tr[tr.length-1];if(!e)return"";
   const c=tr.filter(x=>dayGap(e.d,x.d)>=7&&dayGap(e.d,x.d)<=21).sort((a,b)=>Math.abs(dayGap(e.d,a.d)-14)-Math.abs(dayGap(e.d,b.d)-14))[0];
-  if(!c)return `Trend ${r1(e.t)} lb.`;
+  if(!c)return `Trend ${r1(wv(e.t))} ${wU()}.`;
   const wk=(e.t-c.t)/dayGap(e.d,c.d)*7;
-  return `Trend ${r1(e.t)} lb, ${Math.abs(wk)<.1?"holding steady":`${wk<0?"down":"up"} ${r1(Math.abs(wk))} lb a week`} over the last 2 weeks.`;
+  return `Trend ${r1(wv(e.t))} ${wU()}, ${Math.abs(wk)<.1?"holding steady":`${wk<0?"down":"up"} ${r1(wv(Math.abs(wk)))} ${wU()} a week`} over the last 2 weeks.`;
 }
 function chartLine(a){
   const w=cw(),h=200,l=44,rr=14,b=24,top=26,vs=a.flatMap(x=>[x.v,x.t]),lo=Math.floor(Math.min(...vs)-1),hi=Math.ceil(Math.max(...vs)+1);
   const t0=+toDate(a[0].d),t1=+toDate(a[a.length-1].d),x=q=>l+8+(w-l-rr-8)*((+toDate(q.d)-t0)/(t1-t0)),y=v=>top+(h-top-b)*(1-(v-lo)/(hi-lo)),e=a[a.length-1];
   const xs=a.map(x);
-  return `<div class="chart"><svg viewBox="0 0 ${w} ${h}" height="${h}" role="img" aria-label="${esc(`Body weight over time. Daily weigh-ins and a 7-day average, now ${r1(e.t)} lb.`)}">${[lo,hi].map(v=>`<line x1="${l}" x2="${w}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`).join("")}
+  return `<div class="chart"><svg viewBox="0 0 ${w} ${h}" height="${h}" role="img" aria-label="${esc(`Body weight over time. Daily weigh-ins and a 7-day average, now ${r1(e.t)} ${wU()}.`)}">${[lo,hi].map(v=>`<line x1="${l}" x2="${w}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`).join("")}
   ${a.map((q,i)=>`<circle cx="${xs[i]}" cy="${y(q.v)}" r="3" fill="var(--accent)" fill-opacity=".3"/>`).join("")}
   <polyline points="${a.map((q,i)=>xs[i]+","+y(q.t)).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${xs[xs.length-1]}" cy="${y(e.t)}" r="5" fill="var(--accent)" stroke="var(--bg)" stroke-width="2"/>
-  <text x="${w-rr}" y="${y(e.t)-11}" text-anchor="end">${r1(e.t)} lb</text><text x="${l+8}" y="${h-5}">${sd(a[0].d)}</text><text x="${w-rr}" y="${h-5}" text-anchor="end">${sd(e.d)}</text>
-  ${a.map((q,i)=>{const L=i?(xs[i-1]+xs[i])/2:l,R=i<a.length-1?(xs[i]+xs[i+1])/2:w;return `<rect x="${L}" y="0" width="${Math.max(1,R-L)}" height="${h-b}" fill="transparent" data-tip="${esc(nice(q.d)+": "+q.v+" lb, 7-day average "+r1(q.t)+" lb")}" data-x="${xs[i]}"/>`}).join("")}</svg><div class="tip" hidden></div></div>`;
+  <text x="${w-rr}" y="${y(e.t)-11}" text-anchor="end">${r1(e.t)} ${wU()}</text><text x="${l+8}" y="${h-5}">${sd(a[0].d)}</text><text x="${w-rr}" y="${h-5}" text-anchor="end">${sd(e.d)}</text>
+  ${a.map((q,i)=>{const L=i?(xs[i-1]+xs[i])/2:l,R=i<a.length-1?(xs[i]+xs[i+1])/2:w;return `<rect x="${L}" y="0" width="${Math.max(1,R-L)}" height="${h-b}" fill="transparent" data-tip="${esc(nice(q.d)+": "+q.v+" "+wU()+", 7-day average "+r1(q.t)+" "+wU())}" data-x="${xs[i]}"/>`}).join("")}</svg><div class="tip" hidden></div></div>`;
 }
 /* ---------- calorie target from your own logs ---------- */
 // The 21 days before today: average intake, corrected by how fast the trend weight moved.
@@ -1399,12 +1426,12 @@ function adjCard(where){
 }
 function vGoals(){
   const T=targets(),n=(id,lab,v,min,max,ex="")=>`<label>${lab}<input id="p-${id}" data-p="${id}" type="number" inputmode="decimal" step="any" min="${min}" max="${max}" value="${v??""}" ${ex}></label>`,s=(id,lab,o,v)=>`<label>${lab}<select id="p-${id}" data-p="${id}">${opts(o,v)}</select></label>`;
-  return `<section><h1>Goals</h1><div class="grid">${s("style","Lifting style",STYLES,P.style)}${s("goal","Main goal",GOALS,P.goal)}${s("level","Experience",{beg:"Beginner",mid:"Intermediate",adv:"Advanced"},P.level)}${s("equip","Equipment",EQUIP,P.equip)}${s("minutes","Time per workout",{30:"30 minutes",45:"45 minutes",60:"60 minutes",75:"75 minutes",90:"90 minutes"},P.minutes)}${s("deloadEvery","Deload week",{0:"Off",4:"Every 4th week",5:"Every 5th week",6:"Every 6th week",8:"Every 8th week"},String(+P.deloadEvery||0))}</div>
+  return `<section><h1>Goals</h1><div class="grid">${s("style","Lifting style",STYLES,P.style)}${s("goal","Main goal",GOALS,P.goal)}${s("level","Experience",{beg:"Beginner",mid:"Intermediate",adv:"Advanced"},P.level)}${s("equip","Equipment",EQUIP,P.equip)}${s("minutes","Time per workout",{30:"30 minutes",45:"45 minutes",60:"60 minutes",75:"75 minutes",90:"90 minutes"},P.minutes)}${s("units","Units",{lb:"Pounds",kg:"Kilograms"},wU())}${s("bar","Barbell weight",Object.fromEntries(Object.entries(BARS).map(([k,v])=>[k,v[1]])),barKey())}${s("deloadEvery","Deload week",{0:"Off",4:"Every 4th week",5:"Every 5th week",6:"Every 6th week",8:"Every 8th week"},String(+P.deloadEvery||0))}</div>
   <p class="small mute">${(()=>{const nx=nextDeload();return nx?(nx===thisMon()?"This week is a deload week.":`Next deload: the week of ${toDate(nx).toLocaleDateString(undefined,{month:"long",day:"numeric"})}.`)+" ":""})()}A deload is a lighter week of fewer sets at about 85% of your weight. The app also suggests one if your main lifts stall or fatigue builds up.</p>
-  <label class="altchk rirset"><input type="checkbox" id="p-askRir"${P.askRir!==false?" checked":""}><span>Ask how many reps were left<small class="mute">After each set, tap how many more you could have done. It helps pick your next weight.</small></span></label>${P.style==="power"?`<p class="small mute">Main barbell lifts use 1 set of 5 at 85% of your max, then sets of 6–8 at 80%, adding 5 lb after each week you get the reps. Then loaded dips and chin-ups, then supersets for the pump. Based on workouts Dylan Shannon shares publicly and rearranged for five separate days. Not an official program.</p>`:""}</section>
+  <label class="altchk rirset"><input type="checkbox" id="p-askRir"${P.askRir!==false?" checked":""}><span>Ask how many reps were left<small class="mute">After each set, tap how many more you could have done. It helps pick your next weight.</small></span></label>${P.style==="power"?`<p class="small mute">Main barbell lifts use 1 set of 5 at 85% of your max, then sets of 6–8 at 80%, adding ${wTxt(wStep(EXM.bench,0,true))} after each week you get the reps. Then loaded dips and chin-ups, then supersets for the pump. Based on workouts Dylan Shannon shares publicly and rearranged for five separate days. Not an official program.</p>`:""}</section>
   ${pushCard()}
   ${vMaxes(n,s)}
-  <section><h2>Body stats</h2>${P.setup?"":`<p class="mute">These are example stats. Change any of them to set your own.</p>`}<div class="grid">${s("sex","Sex (for calorie math)",{m:"Male",f:"Female",x:"Average of both"},P.sex)}${n("age","Age",P.age,13,100)}${n("ft","Height, feet",P.ft,3,8)}${n("inch","Height, inches",P.inch,0,11.9)}${n("weight","Weight (lb)",P.weight,60,900)}${s("activity","Activity outside of sleep",{1.2:"Desk job, little walking",1.375:"Light, 1–3 workouts a week",1.5:"Moderate, 4–5 workouts a week",1.725:"Active job plus training"},P.activity)}${n("kcal","Custom calorie target",P.kcal,800,8000,'placeholder="Calculated"')}</div></section>
+  <section><h2>Body stats</h2>${P.setup?"":`<p class="mute">These are example stats. Change any of them to set your own.</p>`}<div class="grid">${s("sex","Sex (for calorie math)",{m:"Male",f:"Female",x:"Average of both"},P.sex)}${n("age","Age",P.age,13,100)}${n("ft","Height, feet",P.ft,3,8)}${n("inch","Height, inches",P.inch,0,11.9)}${wn(n,"weight",`Weight (${wU()})`,P.weight,60,900)}${s("activity","Activity outside of sleep",{1.2:"Desk job, little walking",1.375:"Light, 1–3 workouts a week",1.5:"Moderate, 4–5 workouts a week",1.725:"Active job plus training"},P.activity)}${n("kcal","Custom calorie target",P.kcal,800,8000,'placeholder="Calculated"')}</div></section>
   ${(c=>c?`<section>${c}</section>`:"")(adjCard("goals"))}
   <section class="panel"><h2 class="num">${r0(T.kcal)} calories a day</h2><p class="num">${T.p} g protein, ${T.c} g carbs, ${T.f} g fat</p><p class="small mute">Estimated maintenance is ${r0(T.maint)} calories. ${P.kcal?"You set a custom target.":P.age<18&&P.goal==="fat"?"Under 18, the app keeps you at maintenance.":"The target is adjusted for your goal."} These are estimates from the Mifflin-St Jeor formula. Compare them with your weight trend after two weeks. Check with a doctor first if you have a medical condition or are pregnant.</p></section>
   <section><h2>Weekly split</h2><div class="grid">${[1,2,3,4,5,6,0].map(i=>`<label>${DAYN[i]}<select id="wk-${i}" data-wk="${i}">${opts({...SPLITS,rest:"Rest"},P.week[i])}</select></label>`).join("")}</div></section>
@@ -1458,8 +1485,8 @@ function vWeekly(){
   <div class="stats">${statTile(`${r.trained}<small> / ${r.planned}</small>`,"Workouts")+statTile(r0(r.sets),"Sets")+statTile(r.prs.length,"New bests")+statTile(r.cs?r1(r.mi)+"<small> mi</small>":"0","Cardio")}</div>
   <div class="lab">Sets per muscle</div><div class="vbars">${rows}</div>
   <p class="small mute">Most muscles grow best with about 10 hard sets a week. A set counts fully for the main muscle and partly for the others it works.</p>
-  ${r.prs.length?`<div class="lab">New bests</div><div>${r.prs.slice(0,5).map(x=>`<div class="item"><b>${esc(EXM[x.id].name)}</b><span class="num">${esc(x.set.w)} lb × ${esc(x.set.r)}</span><span class="num" style="color:var(--good)">+${r0(x.gain)} lb max</span></div>`).join("")}</div>`:""}
-  <div class="lab">Weight and food</div><p>${r.wNow.length?`Weight averaged <b class="num">${r1(avg(r.wNow))} lb</b>${ch!=null?`, ${Math.abs(ch)<.05?"the same as":`<b class="num">${ch>0?"up":"down"} ${r1(Math.abs(ch))} lb</b> from`} the week before`:""}. `:"No weigh-ins this week. "}${r.fd.length?`Calories averaged <b class="num">${r0(r.kc)}</b> of ${r0(T.kcal)}, and protein <b class="num">${r0(r.pr)} g</b> of ${T.p} g, over ${r.fd.length} logged ${r.fd.length===1?"day":"days"}.`:"No food logged this week."}</p>
+  ${r.prs.length?`<div class="lab">New bests</div><div>${r.prs.slice(0,5).map(x=>`<div class="item"><b>${esc(EXM[x.id].name)}</b><span class="num">${wShow(x.set.w)} ${wU()} × ${esc(x.set.r)}</span><span class="num" style="color:var(--good)">+${r0(wv(x.gain))} ${wU()} max</span></div>`).join("")}</div>`:""}
+  <div class="lab">Weight and food</div><p>${r.wNow.length?`Weight averaged <b class="num">${r1(wv(avg(r.wNow)))} ${wU()}</b>${ch!=null?`, ${Math.abs(ch)<.05?"the same as":`<b class="num">${ch>0?"up":"down"} ${r1(wv(Math.abs(ch)))} ${wU()}</b> from`} the week before`:""}. `:"No weigh-ins this week. "}${r.fd.length?`Calories averaged <b class="num">${r0(r.kc)}</b> of ${r0(T.kcal)}, and protein <b class="num">${r0(r.pr)} g</b> of ${T.p} g, over ${r.fd.length} logged ${r.fd.length===1?"day":"days"}.`:"No food logged this week."}</p>
   ${adjCard("weekly")}
   <div class="lab">${r.cur?"Focus for the rest of the week":"Focus for next week"}</div><ul class="steps">${weekFocus(r).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></section>`;
 }
@@ -1494,7 +1521,9 @@ function achievements(g){return[
   ["225 bench","Log a 225 lb bench set",g.best.bench,225],["315 squat","Log a 315 lb squat set",g.best.squat,315],["405 deadlift","Log a 405 lb deadlift set",g.best.dead,405],["1,000 lb club","Bench, squat and deadlift add up to 1,000",g.best.bench+g.best.squat+g.best.dead,1000],
   ["First bite","Log food on 1 day",g.foodDays,1],["Meal tracker","Log food on 14 days",g.foodDays,14],["Protein pro","Hit your protein goal on 7 days",g.prot,7],["On the scale","Save your weight on 10 days",g.weigh,10],
   ["First miles","Log a cardio session",g.cardio,1],["Fifty miles","Log 50 miles of cardio",Math.floor(g.miles),50],["Early riser","Do 7 morning check-ins",g.checks,7],["Perfect week","Finish your game plan 7 days in a row",g.perfect,7]
-].map(([n,t,v,m])=>({n,t,v:Math.min(v,m),m,got:v>=m}))}
+].map(([n,t,v,m])=>({n,t:isKg()&&ACHKG[n]?t+ACHKG[n]:t,v:Math.min(v,m),m,got:v>=m}))}
+// Achievements keep their pound names and thresholds. In kg the description adds the equivalent.
+const ACHKG={"Heavy hauler":" (100,000 lb, about 45,359 kg)","225 bench":" (225 lb, about 102 kg)","315 squat":" (315 lb, about 143 kg)","405 deadlift":" (405 lb, about 184 kg)","1,000 lb club":" (1,000 lb, about 454 kg)"};
 const statTile=(b,s)=>`<div class="stat"><b>${b}</b><small>${s}</small></div>`;
 function vAch(g){const a=achievements(g);return `<section><h2>Achievements <span class="mute num">${a.filter(x=>x.got).length} of ${a.length}</span></h2><div class="badges">${a.map(x=>`<div class="badge${x.got?" got":""}"><span class="chip">${ic(x.got?"medal":"lock")}</span><b>${x.n}</b><small>${x.t}</small>${x.got?"":bar(x.v,x.m)}<small class="num">${x.got?"Unlocked":r0(x.v)+" / "+r0(x.m)}</small></div>`).join("")}</div></section>`}
 /* ---------- dashboard: muscle load, cardio, check-ins, training load ---------- */
@@ -1692,7 +1721,7 @@ function weekly(n=8){const mon=monday(today());return Array.from({length:n},(_,i
   for(const w of Object.values(W))if(w.date>=s&&w.date<e)sets+=doneSets(w).length;return{s,mi,sets,runs}})}
 function sessions(n){
   const a=[];
-  for(const w of Object.values(W)){const s=doneSets(w);if(s.length)a.push({d:w.date,name:(SPLITS[w.day]?.[0].replace(/s$/,"")||"Lifting")+" day",det:s.length+" sets · "+r0(s.reduce((x,y)=>x+y.w*y.r,0))+" lb",load:liftLoad(s.length),c:SPLITS[w.day]?`var(--${SPLITS[w.day][1]})`:"var(--accent)"})}
+  for(const w of Object.values(W)){const s=doneSets(w);if(s.length)a.push({d:w.date,name:(SPLITS[w.day]?.[0].replace(/s$/,"")||"Lifting")+" day",det:s.length+" sets · "+r0(wv(s.reduce((x,y)=>x+y.w*y.r,0)))+" "+wU(),load:liftLoad(s.length),c:SPLITS[w.day]?`var(--${SPLITS[w.day][1]})`:"var(--accent)"})}
   for(const d in R)for(const c of R[d].items||[])a.push({d,name:CT[c.type]?.[0]||"Cardio",det:cardioDetail(c),load:cardioLoad(c),c:"var(--cyan)"});
   return a.sort((x,y)=>x.d<y.d?1:x.d>y.d?-1:0).slice(0,n);
 }
@@ -2120,7 +2149,7 @@ function pasteHealth(text){
   const d=today(),was=H[d]?{...H[d]}:{},rec=dayRec(d),wasW=rec.weight,wasPW=P.weight;
   if(Object.keys(h).length){H[d]={...was,...h};save("h-"+d)}
   if(weight){rec.weight=weight;P.weight=weight;save("d-"+d);save("profile")}
-  const got=[h.sleep&&`sleep ${h.sleep} h`,h.rhr&&`resting HR ${h.rhr}`,h.hrv&&`HRV ${h.hrv} ms`,weight&&`weight ${weight} lb`].filter(Boolean).join(", ");
+  const got=[h.sleep&&`sleep ${h.sleep} h`,h.rhr&&`resting HR ${h.rhr}`,h.hrv&&`HRV ${h.hrv} ms`,weight&&`weight ${r1(wv(weight))} ${wU()}`].filter(Boolean).join(", ");
   render();toast(`Saved ${got||"your check-in"}`,()=>{H[d]=was;save("h-"+d);if(weight){if(wasW)rec.weight=wasW;else delete rec.weight;P.weight=wasPW;save("d-"+d);save("profile")}});
   return true;
 }
@@ -2136,7 +2165,7 @@ function gamePlan(){
     {k:"check",n:"Check-in",v:hasCheck(d)?"Done":"Not yet",s:hasCheck(d)?[ch.sleep>0&&`Sleep ${r1(ch.sleep)} h`,ch.hrv>0&&`HRV ${ch.hrv} ms`,ch.rhr>0&&`Resting HR ${ch.rhr}`].filter(Boolean).join(" · ")||"Saved for today.":"Sleep, HRV and resting heart rate.",done:hasCheck(d),act:"gpcheck"},
     wk,
     {k:"protein",n:"Protein",v:`${r0(t.p)} / ${T.p} g`,s:t.p>=T.p?"Goal hit.":`${r0(T.p-t.p)} g to go.`,done:t.p>=T.p,act:"gpfood"},
-    {k:"weigh",n:"Weigh-in",v:wt?`${r1(wt)} lb`:"Not yet",s:wt?"Saved for today.":"Step on the scale and save it.",done:!!wt,act:"gpweigh"}];
+    {k:"weigh",n:"Weigh-in",v:wt?`${r1(wv(wt))} ${wU()}`:"Not yet",s:wt?"Saved for today.":"Step on the scale and save it.",done:!!wt,act:"gpweigh"}];
   return{items,n:items.filter(x=>x.done).length};
 }
 // Past days use simpler rules: any sets logged, or a scheduled rest day.
@@ -2161,7 +2190,7 @@ function vHome(){
   if(day){
     const pl=plan(day),log=W[wkey(today(),day)]?.ex||{},dn=pl.reduce((n,x)=>n+(log[x.e.id]||[]).filter(s=>s&&s.done).length,0),tot=pl.reduce((n,x)=>n+Math.max(x.sets,(log[x.e.id]||[]).length),0);
     const s=sug(pl[0],today(),log[pl[0].e.id]),w=pl[0].top?s.tw:s.w;
-    lift=`<div class="tcard" style="--mc:${col(day)}"><div class="top"><span class="chip" style="--mc:${col(day)}">${ic("lift")}</span><div><span class="pill">Lifting</span><h2>${name(day)} day</h2><p class="mute">${pl[0].e.name}${w?`: ${w} lb${pl[0].top?" × "+pl[0].top:""}`:""}, then ${pl.length-1} more lifts.</p><span class="num small">${dn} of ${tot} sets done</span>${bar(dn,tot)}</div></div><button class="btn" id="hstart" data-act="goday" data-v="${day}">${dn>=tot?"Review workout":dn?"Keep going":"Start workout"}</button></div>`;
+    lift=`<div class="tcard" style="--mc:${col(day)}"><div class="top"><span class="chip" style="--mc:${col(day)}">${ic("lift")}</span><div><span class="pill">Lifting</span><h2>${name(day)} day</h2><p class="mute">${pl[0].e.name}${w?`: ${wTxt(w)}${pl[0].top?" × "+pl[0].top:""}`:""}, then ${pl.length-1} more lifts.</p><span class="num small">${dn} of ${tot} sets done</span>${bar(dn,tot)}</div></div><button class="btn" id="hstart" data-act="goday" data-v="${day}">${dn>=tot?"Review workout":dn?"Keep going":"Start workout"}</button></div>`;
   }else{
     const nx=[1,2,3,4,5,6,7].find(i=>SPLITS[P.week[(wd+i)%7]]);
     lift=`<div class="tcard" style="--mc:var(--blue)"><div class="top"><span class="chip" style="--mc:var(--blue)">${ic("bed")}</span><div><span class="pill">Lifting</span><h2>Rest day</h2><p class="mute">${nx?`Next up: ${name(P.week[(wd+nx)%7]).toLowerCase()} day on ${DAYN[(wd+nx)%7]}.`:"No training days are scheduled."}</p></div></div>${nx?`<button class="btn" id="hstart" data-act="goday" data-v="${P.week[(wd+nx)%7]}">See that workout</button>`:`<a class="btn" href="#goals">Set your week</a>`}</div>`;
@@ -2476,7 +2505,7 @@ M.addEventListener("click",async e=>{
     case"rmadd":{const old=P.adds,a=[...(P.adds?.[d.day]||[])],name=EXM[a[+d.slot.slice(1)]]?.name||"lift";a.splice(+d.slot.slice(1),1);P.adds={...P.adds,[d.day]:a};swapOpen=null;save("profile");render();toast(`Removed ${name.toLowerCase()}`,()=>{P.adds=old;save("profile")});break}
     case"done":{const {k,s}=setRec(d.ex,+d.j);
       if(s.done)s.done=false;else{
-        if(s.w==="")s.w=d.sw===""?"":+d.sw;if(s.r==="")s.r=+d.sr;
+        if(s.w==="")s.w=d.sw===""?"":wIn(+d.sw);if(s.r==="")s.r=+d.sr;
         if(s.w===""&&d.eq!=="w"){save("w-"+k);render();document.getElementById(`w-${d.ex}-${d.j}`).focus();toast("Enter the weight you lifted.");return}
         s.done=true;s.t=Date.now();s.top=!!d.top;rirAsk=P.askRir!==false?{ex:d.ex,j:+d.j}:null;startRest(+d.rest,nextUp())}
       if(!s.done){delete s.t;if(rirAsk&&rirAsk.ex===d.ex&&rirAsk.j===+d.j)rirAsk=null}
@@ -2501,7 +2530,7 @@ M.addEventListener("click",async e=>{
     case"wrecap":recapOpen=recapOpen===d.k?null:d.k;render();document.getElementById("hw-"+d.k)?.focus();break;
     case"rmfood":{const day=foodDay,old=dayRec(day).foods,it=old.find(x=>x.id===d.id),at=old.indexOf(it);dayRec(day).foods=old.filter(x=>x!==it);save("d-"+day);render();toast(`Removed ${it.name}`,()=>{dayRec(day).foods.splice(at,0,it);save("d-"+day)});break}
     case"ask":await ask(+d.i);break;
-    case"bw":{const v=+document.getElementById("bw").value;if(!(v>=50&&v<=900)){toast("Enter a weight between 50 and 900 lb.");break}dayRec(today()).weight=v;P.weight=v;save("d-"+today());save("profile");render();toast("Weight saved");break}
+    case"bw":{const v=wIn(+document.getElementById("bw").value);if(!(v>=50-1e-6&&v<=900+1e-6)){toast(`Enter a weight between ${Math.ceil(wv(50))} and ${Math.floor(wv(900))} ${wU()}.`);break}dayRec(today()).weight=v;P.weight=v;save("d-"+today());save("profile");render();toast("Weight saved");break}
     case"bkcopy":{const c=exportCode(),box=document.getElementById("bkin");try{await navigator.clipboard.writeText(c);toast("Code copied")}catch(x){box.value=c;box.focus();box.select();toast("Copy the selected code")}break}
     case"bkload":{const r=importCode(document.getElementById("bkin").value);if(!r){toast("That code isn't complete. Copy it again and paste all of it.");break}document.getElementById("bkin").value="";render();toast("Your data is loaded",r);break}
     case"gsign":gSign();break;
@@ -2519,7 +2548,7 @@ M.addEventListener("input",e=>{
   if(t.id==="hpaste"&&!t.dataset.done){const v=t.value;if(v.trim().length>=6&&/:/.test(v)){t.value="";t.blur();pasteHealth(v)}return}
   if(t.id==="fe-amt"){feSum();return}
   if(t.id==="entry"){entry=t.value;draft=reparse(entry);document.getElementById("draft").innerHTML=vDraft();return}
-  if(d.in){const {k,s}=setRec(d.ex,+d.j);s[d.in]=t.value===""?"":Math.max(0,+t.value);save("w-"+k);const l=document.getElementById("load-"+d.ex);if(l&&d.in==="w"&&t.value)l.innerHTML=loadHTML(t.value);return}
+  if(d.in){const {k,s}=setRec(d.ex,+d.j),v=t.value===""?"":Math.max(0,+t.value);s[d.in]=d.in==="w"?wIn(v):v;save("w-"+k);const l=document.getElementById("load-"+d.ex);if(l&&d.in==="w"&&t.value)l.innerHTML=loadHTML(s.w);return}
   if(d.d==="amt"){const x=draft[d.i];x.amt=+t.value||null;const c=calc(x);document.getElementById("dk-"+d.i).textContent=c?r0(c.k)+" cal":"";const ok=draft.filter(calc);const btn=document.getElementById("logit");btn.disabled=!ok.length;btn.innerHTML=`Log ${ok.length} ${ok.length===1?"food":"foods"}, ${r0(ok.reduce((n,q)=>n+calc(q).k,0))} calories`}
 });
 M.addEventListener("paste",e=>{if(e.target.id!=="hpaste"||!ready)return;const v=e.clipboardData?.getData("text");if(!v)return;e.preventDefault();e.target.dataset.done="1";e.target.value="";e.target.blur();pasteHealth(v)});
@@ -2532,11 +2561,11 @@ M.addEventListener("change",e=>{
   if(d.d==="key"){const x=draft[d.i];x.key=t.value;x.kind="exact";if(x.want){[x.amt,x.unit]=x.want;x.want=null}fit(x);document.getElementById("draft").innerHTML=vDraft()}
   if(d.d==="unit"){draft[d.i].unit=t.value;document.getElementById("draft").innerHTML=vDraft()}
   if(d.p){let v=t.value;
-    if(t.type==="number"){if((d.p==="kcal"||d.opt)&&v==="")v=null;else{v=+v;if(!t.value||v<+t.min||v>+t.max){toast(`Enter a number from ${t.min} to ${t.max}.`);t.value=P[d.p]??"";return}}}
+    if(t.type==="number"){if((d.p==="kcal"||d.opt)&&v==="")v=null;else{v=+v;if(!t.value||v<+t.min||v>+t.max){toast(`Enter a number from ${t.min} to ${t.max}.`);t.value=(d.w?wShow(P[d.p]):P[d.p])??"";return}if(d.w)v=wIn(v)}}
     if(d.p==="minutes"||d.p==="activity"||d.p==="deloadEvery")v=+v;
     P[d.p]=v;if(["sex","age","ft","inch","weight"].includes(d.p))P.setup=true;
     if(["goal","equip","minutes","level","style"].includes(d.p)){P.swaps={};swapOpen=null}
-    save("profile");softRender();if(t.tagName==="SELECT")render();toast("Plan updated")}
+    save("profile");softRender();if(t.tagName==="SELECT")render();toast(d.p==="units"?`Weights now show in ${isKg()?"kilograms":"pounds"}. Your saved numbers didn't change.`:d.p==="bar"?"Plates now use a "+BARS[barKey()][1]+" bar.":"Plan updated")}
   if(d.wk){P.week=P.week.map((x,i)=>i===+d.wk?t.value:x);split=null;save("profile");render();toast("Weekly split updated")}
 });
 M.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.p)e.target.blur()});
@@ -2567,6 +2596,8 @@ function importCode(text){
     else if(k==="adds"){if(v&&typeof v==="object"){NP.adds={};for(const s in SPLITS)if(Array.isArray(v[s]))NP.adds[s]=v[s].filter(id=>EXM[id]&&EXM[id].day===s).slice(0,8)}}
     else if(k==="swaps"){if(v&&typeof v==="object"){NP.swaps={};for(const s in SPLITS)if(v[s]&&typeof v[s]==="object"){NP.swaps[s]={};for(const i in v[s])if(/^\d$/.test(i)&&EXM[v[s][i]]?.day===s)NP.swaps[s][i]=v[s][i]}}}
     else if(k==="setup")NP.setup=!!v;
+    else if(k==="units"){if(v==="lb"||v==="kg")NP.units=v}
+    else if(k==="bar"){if(v===null||(typeof v==="string"&&Object.hasOwn(BARS,v)))NP.bar=v}
     else if(k==="askRir"){if(typeof v==="boolean")NP.askRir=v}
     else if(["dlStart","dlWeek","dlSkip","dlNo","kcalNo"].includes(k)){if(v===null||(typeof v==="string"&&date(v)))NP[k]=v}
     else if(k==="kcalAdj"){if(v===null)NP[k]=null;else if(v&&typeof v==="object"&&date(v.date)&&num(v.from,500,10000)&&num(v.to,500,10000))NP[k]={date:v.date,from:v.from,to:v.to}}
@@ -2667,12 +2698,12 @@ function drawCard(c){
   g.fillStyle="#9aa7c1";g.font=F(600,32);const dt=toDate(c.w.date).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+(c.dur?" · "+fmtDur(c.dur).replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim():"");g.fillText(dt,72,232);
   g.fillStyle="#e8edf7";let ts=116;g.font=F(800,ts);const T=c.title.toUpperCase();while(g.measureText(T).width>W0-144&&ts>60)g.font=F(800,ts-=4);g.fillText(T,68,232+ts+6);
   let y=232+ts+40;if(c.w.deload||c.w.lite){g.fillStyle="#f5c542";g.font=F(700,28);g.fillText(c.w.deload?"DELOAD WEEK":"LIGHT DAY",72,y+8);y+=34}
-  const st=[[String(c.sets),"sets"],[c.vol>=10000?(c.vol/1000).toFixed(1).replace(/\.0$/,"")+"k":Math.round(c.vol).toLocaleString(),"lb moved"],[String(c.lifts.filter(l=>l.pr).length),c.lifts.filter(l=>l.pr).length===1?"new best":"new bests"]];
+  const vol=wv(c.vol),st=[[String(c.sets),"sets"],[vol>=10000?(vol/1000).toFixed(1).replace(/\.0$/,"")+"k":Math.round(vol).toLocaleString(),wU()+" moved"],[String(c.lifts.filter(l=>l.pr).length),c.lifts.filter(l=>l.pr).length===1?"new best":"new bests"]];
   y+=40;st.forEach(([v,l],i)=>{const x=72+i*322;g.fillStyle="#18233acc";rr(g,x,y,296,170,24);g.fill();g.fillStyle=i===2&&v!=="0"?"#f5c542":"#e8edf7";g.font=F(800,76);g.fillText(v,x+30,y+96);g.fillStyle="#9aa7c1";g.font=F(600,28);g.fillText(l,x+30,y+140)});
   y+=230;g.fillStyle="#9aa7c1";g.font=F(700,26);g.fillText("BEST SETS",72,y);y+=24;
   const room=H0-y-230,rowH=Math.min(92,Math.floor(room/Math.max(1,Math.min(c.lifts.length,8))));let fit=Math.floor(room/rowH);if(c.lifts.length>fit)fit--;const show=c.lifts.slice(0,fit);
   show.forEach((l,i)=>{const yy=y+i*rowH;g.strokeStyle="#26324d";g.lineWidth=2;g.beginPath();g.moveTo(72,yy);g.lineTo(W0-72,yy);g.stroke();
-    const r=`${l.bw&&!(+l.best.w)?"":(+l.best.w)+" × "}${l.best.r}${l.bw&&!(+l.best.w)?" reps":""}`;g.font=F(800,40);const rw=g.measureText(r).width;g.fillStyle="#e8edf7";g.fillText(r,W0-72-rw,yy+rowH/2+14);
+    const r=`${l.bw&&!(+l.best.w)?"":wShow(l.best.w)+" × "}${l.best.r}${l.bw&&!(+l.best.w)?" reps":""}`;g.font=F(800,40);const rw=g.measureText(r).width;g.fillStyle="#e8edf7";g.fillText(r,W0-72-rw,yy+rowH/2+14);
     let nx=W0-72-rw-24;if(l.pr){g.font=F(800,22);const bw=g.measureText("BEST").width+28;nx-=bw;g.fillStyle="#f5c542";rr(g,nx,yy+rowH/2-20,bw,40,20);g.fill();g.fillStyle="#1a1a1a";g.fillText("BEST",nx+14,yy+rowH/2+8);nx-=18}
     g.fillStyle="#e8edf7";g.font=F(600,36);let nm=l.name;while(g.measureText(nm).width>nx-72&&nm.length>4)nm=nm.slice(0,-2).trim()+"…";g.fillText(nm.replace(/……$/,"…"),72,yy+rowH/2+12)});
   if(c.lifts.length>show.length){g.fillStyle="#9aa7c1";g.font=F(600,28);g.fillText(`+ ${c.lifts.length-show.length} more`,72,y+show.length*rowH+46)}
@@ -2689,7 +2720,7 @@ async function openCard(k){
   cardFile=new File([blob],`workout-${c.w.date}.png`,{type:"image/png"});cardURL=URL.createObjectURL(blob);
   const canShare=!!(navigator.canShare&&navigator.canShare({files:[cardFile]}));
   openSheet(`<div class="row between"><h2 id="sheetT">Share your workout</h2><button class="text" data-sh="close">Close</button></div>
-  <img class="shareimg" src="${cardURL}" alt="${esc(`${c.title}, ${c.sets} sets, ${r0(c.vol)} lb${c.dur?", "+Math.round(c.dur/6e4)+" minutes":""}. `+c.lifts.map(l=>`${l.name} ${+l.best.w?l.best.w+" by ":""}${l.best.r}`).join(", "))}">
+  <img class="shareimg" src="${cardURL}" alt="${esc(`${c.title}, ${c.sets} sets, ${r0(wv(c.vol))} ${wU()}${c.dur?", "+Math.round(c.dur/6e4)+" minutes":""}. `+c.lifts.map(l=>`${l.name} ${+l.best.w?wShow(l.best.w)+" by ":""}${l.best.r}`).join(", "))}">
   <div class="row">${canShare?`<button class="primary" data-sh="share">Share</button>`:""}<button ${canShare?"":'class="primary"'} data-sh="dlcard">Save image</button></div>
   <p class="small mute">You can also press and hold the image (or right-click it) to save it.</p>`);
 }
