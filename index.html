@@ -86,6 +86,13 @@ label{display:grid;gap:4px;font-size:13.5px;font-weight:500;color:var(--mute);mi
 @media(max-width:520px){.draft .flds{grid-template-columns:1fr 1fr}.draft .flds>:first-child{grid-column:1/-1}}
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding-block:8px}
 .item b{font-weight:600;overflow-wrap:anywhere}
+.fname{display:grid;gap:2px;justify-items:start;text-align:left;background:none;border:0;border-radius:8px;padding:4px 0;min-width:0;width:100%;font-weight:400}
+.fname:hover{color:var(--accent)}.fname[aria-expanded="true"] b{color:var(--accent)}
+.fedit{display:grid;gap:10px;padding:12px;margin-bottom:8px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.fedit .flds{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+.mgrp{margin-top:6px}.mgrp+.mgrp{margin-top:16px}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:6px}.mhead>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;min-width:0}.mhead .lab{color:var(--ink)}.mhead button{flex:none}
+.msel{display:flex;align-items:center;gap:10px;padding-top:12px}.msel label{display:block;font-size:14px;white-space:nowrap}.msel select{width:auto;flex:1;max-width:220px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{font-size:14px;font-weight:500;text-align:left;min-height:40px;max-width:100%;border-radius:999px}
 .notice{border:1px solid #f5c54255;background:linear-gradient(90deg,#f5c54222,#f5c54208);border-radius:10px;padding:10px 14px;font-size:14px}
 .notice a{color:var(--accent);font-weight:600}
@@ -334,7 +341,119 @@ Ice cream, vanilla|207|3.5|23.6|11|ice cream|cup:132
 Orange juice|45|0.7|10.4|0.2|orange juice|cup:248
 Soda, cola|41|0|10.6|0|soda,coke,cola|each:368,cup:245
 Beer|43|0.5|3.6|0|beer|each:356,cup:240
-Coffee, black|1|0.1|0|0|coffee,black coffee|cup:237`;
+Coffee, black|1|0.1|0|0|coffee,black coffee|cup:237
+Cheeseburger, fast food|270|13.5|25.5|12.9|cheeseburger,cheese burger|each:127
+Double cheeseburger, fast food|282|16.2|18|16.2|double cheeseburger|each:155
+Hamburger, fast food|263|13.3|29.6|10.2|hamburger,burger|each:97
+Chicken nuggets|307|15.9|14.9|20.4|chicken nuggets,chicken nugget,nuggets,nugget|each:16
+Chicken tenders|271|19.2|17.2|13.9|chicken tenders,chicken strips,chicken fingers,tenders|each:30
+Fried chicken breast, with skin and breading|230|23.5|6|12.4|fried chicken breast,fried chicken|each:203
+Fried chicken drumstick, with skin and breading|267|21.1|7.6|16.9|fried chicken drumstick,fried chicken leg|each:75
+Fried chicken thigh, with skin and breading|274|19.2|8.7|18.1|fried chicken thigh|each:136
+Fried chicken wing, with skin and breading|310|21.1|11.2|20.1|fried chicken wing|each:58
+Crispy chicken sandwich|276|10.9|27.4|13.6|fried chicken sandwich,crispy chicken sandwich,chicken sandwich|each:152
+Grilled chicken sandwich|182|17.3|16.8|4.6|grilled chicken sandwich|each:230
+Burrito, beef and bean|191|11.5|19.5|7.5|burrito,beef burrito,beef and bean burrito|each:241
+Burrito, bean and cheese|205|7.3|31.2|6|bean burrito,bean and cheese burrito|each:185
+Breakfast burrito, egg, cheese and sausage|277|11.1|23|15.6|breakfast burrito|each:109
+Taco, beef, hard shell|226|8.9|19.9|12.7|taco,beef taco,hard taco|each:69
+Taco, beef, soft|206|9.2|20.2|9.8|soft taco,soft beef taco|each:102
+Taco, chicken, soft|189|13.3|19.7|6.3|chicken taco|each:98
+Quesadilla, chicken|294|15.1|24|15.2|quesadilla,chicken quesadilla|each:180
+Quesadilla, cheese|368|15.9|24.1|23.1|cheese quesadilla|each:194
+Nachos with cheese|343|4.3|34.9|21.5|nachos,nachos with cheese|
+Taco salad|141|6.7|11.9|7.5|taco salad|
+Hot dog on a bun|247|10.6|18.4|14.8|hot dog,hotdog|each:98
+Corn dog|263|9.6|31.9|10.8|corn dog,corndog|each:175
+Onion rings|411|3.9|43.6|25.2|onion rings,onion ring|
+Hash browns, patty|272|2.6|28.9|17|hash browns,hash brown|each:53
+Fish sandwich with tartar sauce|257|10.3|26.7|12.4|fish sandwich,fish fillet sandwich|each:220
+Fried fish fillet|219|13.5|16.9|10.8|fried fish,fish and chips fish|
+Fried shrimp|308|12.7|22.3|18.7|fried shrimp,breaded shrimp|
+Biscuit with egg and sausage|312|11.1|21.1|20.8|sausage egg biscuit,sausage biscuit,egg biscuit|each:162
+Breakfast sandwich, egg, cheese, Canadian bacon|228|13.6|21.7|9.7|breakfast sandwich,egg muffin sandwich|each:126
+French toast sticks|340|6|41.2|17.7|french toast sticks,french toast|each:21.7
+Turkey sub, 6 inch|147|9.1|22.4|2.3|turkey sub,sub,sub sandwich,turkey sandwich|each:184
+Cold cut sub, 6 inch|213|10.5|20.4|10|cold cut sub,italian sub|each:196
+Steak and cheese sub, 6 inch|183|12.3|21.5|5.3|steak and cheese sub,cheesesteak,philly cheesesteak|each:201
+Meatball sub, 6 inch|219|9.8|26|8.4|meatball sub|each:209
+Coleslaw|153|0.9|14.9|9.9|coleslaw,cole slaw|cup:191
+Mozzarella sticks, fried|325|14.8|25.1|18.3|mozzarella sticks,cheese sticks|each:31
+Chili with meat and beans|157|12.6|4.6|9.8|chili,chili con carne,beef chili|
+Spaghetti and meatballs|170|7.8|15.5|8.5|spaghetti and meatballs,spaghetti meatballs|
+Spaghetti with meat sauce|121|5.8|16.4|3.6|spaghetti with meat sauce,spaghetti bolognese,meat sauce pasta|
+Lasagna with meat|185|10.8|11.4|10.7|lasagna,lasagne|
+Chicken parmesan|204|16.2|10.9|10.6|chicken parmesan,chicken parm|
+Cheese enchilada|273|11.2|15.4|18.5|enchilada,cheese enchilada|each:137
+General Tso's chicken|295|12.9|24|16.4|general tso chicken,general tsos chicken,general tso|
+Orange chicken|262|14.5|22.5|12.7|orange chicken|
+Sesame chicken|293|14.3|26.9|14.2|sesame chicken|
+Sweet and sour chicken|250|10.1|23.9|12.7|sweet and sour chicken|
+Kung pao chicken|129|9.8|6.9|7|kung pao chicken|
+Fried rice|174|4|32.8|3|fried rice,chinese fried rice|cup:137
+Lo mein, vegetable|121|4.8|20.2|2.4|lo mein,vegetable lo mein|cup:136
+Egg roll|250|8.3|27.3|11.9|egg roll,egg rolls|each:89
+Chocolate milkshake|119|3|21.1|2.7|milkshake,chocolate milkshake,chocolate shake|cup:227
+Vanilla milkshake|112|3.9|17.8|3|vanilla milkshake,vanilla shake|cup:227
+Ground bison, cooked|238|23.8|0|15.1|ground bison,bison|
+Ground bison, raw|223|18.7|0|15.9|raw ground bison,raw bison|
+Beef jerky|410|33.2|11|25.6|beef jerky,jerky|each:20
+Cream of rice, dry|370|6.3|82.4|0.5|dry cream of rice,uncooked cream of rice|cup:180
+Cream of rice, cooked|52|0.9|11.4|0.1|cream of rice|cup:244
+Cream of wheat, dry|360|11.6|73.2|1.4|dry cream of wheat,uncooked cream of wheat,dry farina|cup:176
+Cream of wheat, cooked|55|1.8|10.9|0.3|cream of wheat,farina|cup:240
+Rice cakes|387|8.2|81.5|2.8|rice cake,rice cakes|each:9
+Turkey bacon, cooked|368|29.5|4.2|25.9|turkey bacon|each:8.1
+Canned chicken, drained|162|27.5|0|5.7|canned chicken,chicken canned|each:142
+Ground beef 95/5, cooked|193|29.2|0|7.6|95/5 ground beef,extra lean ground beef|
+Ground chicken, cooked|189|23.3|0|10.9|ground chicken|
+Greek yogurt, 2%|73|9.9|3.9|1.9|2% greek yogurt,lowfat greek yogurt,low fat greek yogurt|each:200
+Greek yogurt, whole milk|97|9|4|5|whole milk greek yogurt,full fat greek yogurt|
+String cheese|295|23.8|5.6|19.8|string cheese,part skim mozzarella|each:28
+Cottage cheese, 1%|72|12.4|2.7|1|1% cottage cheese,low fat cottage cheese,lowfat cottage cheese|cup:226
+Canadian bacon|146|28.3|1.8|2.8|canadian bacon,back bacon|each:13.8
+Ground venison, cooked|187|26.4|0|8.2|ground venison,venison,deer|
+Canned salmon, drained|138|23.1|0|5|canned salmon|
+Sardines, canned in oil|208|24.6|0|11.4|sardines,sardine|cup:149
+Tuna, canned in oil|198|29.1|0|8.2|tuna in oil,oil packed tuna|cup:146
+Protein shake, ready-to-drink|49|5.9|2.1|2|protein shake,ready to drink protein shake,rtd protein shake,shake|each:414
+Turkey sausage links|235|15.4|1.6|18.1|turkey sausage,turkey sausage links|each:28
+Ground pork, cooked|297|25.7|0|20.8|ground pork|
+Tempeh|192|20.3|7.6|10.8|tempeh|cup:166
+Edamame|121|11.9|8.9|5.2|edamame|cup:155
+Pinto beans, cooked|143|9|26.2|0.7|pinto beans|cup:171
+Kidney beans, cooked|127|8.7|22.8|0.5|kidney beans|cup:177
+Couscous, cooked|112|3.8|23.2|0.2|couscous|cup:157
+Rice noodles, cooked|108|1.8|24|0.2|rice noodles|cup:176
+Ramen noodles, dry|440|10.2|60.3|17.6|ramen,instant ramen,ramen noodles|each:81
+Grits, cooked|71|1.7|14.8|0.5|grits|cup:257
+Pita bread|275|9.1|55.7|1.2|pita,pita bread|each:60
+Waffle, frozen|285|6.5|43|9.7|waffle,frozen waffle|each:35
+Glazed donut|421|6.1|47.9|22.7|donut,doughnut,glazed donut|each:60
+Granola bar, chewy|443|7.4|67.3|17.2|granola bar,chewy granola bar|each:28
+Tortilla chips|472|7.1|67.8|20.7|tortilla chips|
+Pretzels|384|10|80.4|2.9|pretzels,pretzel|
+Saltine crackers|418|9.5|74|8.6|saltines,saltine,saltine crackers,crackers|each:3
+Trail mix|462|13.8|44.9|29.4|trail mix|cup:150
+Pistachios|572|21.1|28.3|45.8|pistachios,pistachio|cup:123
+Sunflower seeds|582|19.3|24.1|49.8|sunflower seeds|cup:128
+Mixed nuts|607|19.5|22.4|53.5|mixed nuts,nuts|cup:131
+Dates, medjool|277|1.8|75|0.1|dates,medjool dates,date|each:24
+Raisins|299|3.1|79.2|0.5|raisins|cup:145
+Sports drink|32|0|7.8|0.1|sports drink,electrolyte drink|each:610,cup:244
+Energy drink|47|0.5|11.3|0|energy drink|each:480,cup:240
+Energy drink, sugar-free|4|0.4|0.4|0|sugar free energy drink,diet energy drink,zero sugar energy drink|each:480,cup:240
+Chocolate milk, reduced fat|76|3|12.1|1.9|chocolate milk,2% chocolate milk|cup:250
+Chocolate milk, whole|83|3.2|10.3|3.4|whole chocolate milk|cup:250
+Apple juice|46|0.1|11.3|0.1|apple juice|cup:248
+Lemonade|40|0.1|10.4|0|lemonade|cup:247
+Coconut water|18|0.2|4.2|0|coconut water|cup:245
+Red wine|85|0.1|2.6|0|wine,red wine|each:147
+Light beer|29|0.2|1.6|0|light beer|each:354
+Liquor, 80 proof|231|0|0|0|liquor,vodka,whiskey,rum,gin,shot|each:42
+Diet soda|2|0.1|0.3|0|diet soda,diet cola,zero sugar soda|each:355,cup:237
+Cranberry juice cocktail|54|0|13.5|0.1|cranberry juice|cup:253
+Espresso|9|0.1|1.7|0.2|espresso,espresso shot|each:30`;
 function parseFood(l){const [n,k,p,c,f,a,u]=l.split("|"),U={};(u||"").split(",").forEach(x=>{const [m,g]=x.split(":");if(g)U[m]=+g});return{key:n,name:n,k:+k,p:+p,c:+c,f:+f,al:a.split(","),u:U}}
 const FOODS=FOOD_TEXT.split("\n").map(parseFood);
 // id | name | day | c compound, i isolation | equipment b barbell d dumbbell m machine c cable w bodyweight | focus | cue
@@ -850,7 +969,9 @@ const NUM="(?<![\\d/.])(\\d+\\.\\d+|\\.\\d+|\\d+)(?![\\d/%.])";
 const STOP=new Set("grilled baked roasted fried fresh plain of the some my large medium small steamed boiled scrambled cooked organic a an i ate had for breakfast lunch dinner".split(" "));
 const ALT={ounce:"oz"};
 const stem=w=>w.length>3&&w.endsWith("ies")?w.slice(0,-3)+"y":w.length>3&&/(oes|shes|ches)$/.test(w)?w.slice(0,-2):w.length>3&&w.endsWith("s")&&!w.endsWith("ss")?w.slice(0,-1):w;
-const toks=s=>s.toLowerCase().replace(/[^a-z0-9%\/ ]/g," ").split(/\s+/).filter(w=>w&&!STOP.has(w)).map(stem);
+// "fried" and "breakfast" are dropped as filler, so keep them with the word that makes a different food.
+const JOIN=s=>s.replace(/\b(fried|grilled|crispy) chicken (sandwich|wrap)\b/g,"$1chicken $2").replace(/\bfried (chicken|rice|fish|shrimp)\b/g,"fried$1").replace(/\bbreakfast (burrito|sandwich)\b/g,"breakfast$1");
+const toks=s=>JOIN(s.toLowerCase().replace(/[^a-z0-9%\/ ]/g," ").replace(/\s+/g," ")).split(/\s+/).filter(w=>w&&!STOP.has(w)).map(stem);
 const allFoods=()=>[...C,...FOODS];
 function match(q){
   const qt=toks(q);if(!qt.length)return{list:[],kind:"none"};
@@ -1030,14 +1151,62 @@ function vLift(){
   ${vCore(day,W[k])}${vStretch(day,W[k])}`;
 }
 function bar(v,t,c){return `<div class="meter"><i style="width:${Math.min(100,t?v/t*100:0)}%${c?";background:"+c:""}"></i></div>`}
+/* ---------- meal groups and editing logged food ---------- */
+const MEALK=[["breakfast","Breakfast"],["lunch","Lunch"],["dinner","Dinner"],["snack","Snack"]],MEALN=Object.fromEntries(MEALK);
+const mealOf=f=>MEALK.some(m=>m[0]===f.meal)?f.meal:"other";
+let mealPick=null,editId=null;
+function clockMeal(){const n=new Date(),m=n.getHours()*60+n.getMinutes();return m<630?"breakfast":m<870?"lunch":m<1020?"snack":m<1260?"dinner":"snack"}
+// A picked group holds until the clock moves on to the next default.
+const curMeal=()=>mealPick&&mealPick.base===clockMeal()?mealPick.v:clockMeal();
+const vMealSel=()=>`<div class="msel"><label for="mealsel">Logging to:</label><select id="mealsel">${opts(MEALN,curMeal())}</select></div>`;
+// Foods logged with a key that still exists use that food's units. Others (label, barcode, estimates) scale by weight.
+function editUnits(it){
+  const f=it.key?getFood(it.key):null;if(f)return{f,u:unitsFor(f)};
+  const u=it.g>0?unitsFor(null):{};if(!u[it.unit])u[it.unit]=it.g>0&&it.amt>0?it.g/it.amt:1;
+  return{f:null,u};
+}
+function editCalc(it,amt,unit){
+  const {f,u}=editUnits(it);if(!(amt>0)||!u[unit])return null;
+  if(f)return calc({key:f.key,amt,unit});
+  const base=it.g>0?it.g:it.amt,g=amt*u[unit],m=base>0?g/base:0;
+  return{g:it.g>0?g:0,k:it.k*m,p:it.p*m,c:it.c*m,f:it.f*m};
+}
+const feLine=c=>c?`${r0(c.k)} cal · ${r0(c.p)} P, ${r0(c.c)} C, ${r0(c.f)} F`:"Enter an amount above 0.";
+function vEdit(it){
+  const {f,u}=editUnits(it),uu={};Object.keys(u).forEach(k=>uu[k]=UNAME[k]||k);
+  return `<form id="feform" class="fedit"><div class="flds"><label>Amount<input id="fe-amt" type="number" inputmode="decimal" min="0" step="any" value="${esc(it.amt)}"></label><label>Unit<select id="fe-unit">${opts(uu,it.unit)}</select></label></div>
+  <p class="small num" id="fe-sum" aria-live="polite">${feLine(editCalc(it,it.amt,it.unit))}</p>${f?"":`<p class="small mute">Calories and macros scale with the amount you enter.</p>`}
+  <div class="row"><button class="primary" type="button" id="fesave" data-act="fesave">Save</button><button type="button" class="text" id="fecancel" data-act="fecancel">Cancel</button></div></form>`;
+}
+function feSum(){const it=(D[foodDay]?.foods||[]).find(x=>x.id===editId),el=document.getElementById("fe-sum");if(!it||!el)return;el.textContent=feLine(editCalc(it,+document.getElementById("fe-amt").value,document.getElementById("fe-unit").value))}
+function saveEdit(){
+  const day=foodDay,rec=dayRec(day),it=rec.foods.find(x=>x.id===editId);if(!it){editId=null;render();return}
+  const amt=+document.getElementById("fe-amt").value,unit=document.getElementById("fe-unit").value,c=editCalc(it,amt,unit);
+  if(!c){toast("Enter an amount above 0.");return}
+  const n={...it,amt:+amt.toFixed(2),unit,g:r1(c.g),k:r1(c.k),p:r1(c.p),c:r1(c.c),f:r1(c.f)};
+  rec.foods=rec.foods.map(x=>x===it?n:x);editId=null;save("d-"+day);render();
+  toast(`Updated ${it.name}`,()=>{dayRec(day).foods=dayRec(day).foods.map(x=>x.id===n.id?it:x);save("d-"+day)});
+}
+const vItem=f=>{const open=editId===f.id;return `<div class="item"><button class="fname" id="fi-${esc(f.id)}" data-act="fedit" data-id="${esc(f.id)}" aria-expanded="${open}"><b>${esc(f.name)}</b><span class="small mute num">${esc(f.amt)} ${f.unit==="each"?"× ":esc(UNAME[f.unit]||"")}${f.unit==="g"||!(f.g>0)?"":` (${r0(f.g)} g)`} · ${r0(f.p)} P, ${r0(f.c)} C, ${r0(f.f)} F${f.est?" · estimate":""}</span></button><span class="num">${r0(f.k)} cal</span><button class="text" id="rm-${esc(f.id)}" data-act="rmfood" data-id="${esc(f.id)}" aria-label="Remove ${esc(f.name)}">Remove</button></div>${open?vEdit(f):""}`};
+function vLogged(foods){
+  if(!foods.length)return `<p class="mute">Nothing logged for this day. Your foods will appear here with calories and macros.</p>`;
+  const past=foodDay<today();
+  return [...MEALK,["other","Other"]].map(([k,n])=>{const items=foods.filter(f=>mealOf(f)===k);if(!items.length)return"";const cal=items.reduce((a,f)=>a+f.k,0),pr=items.reduce((a,f)=>a+f.p,0);
+    return `<div class="mgrp"><div class="mhead"><div><span class="lab">${n}</span><span class="small mute num">${r0(cal)} cal · ${r0(pr)} g protein</span></div>${past?`<button class="text" id="cp-${k}" data-act="copymeal" data-v="${k}">Copy to today</button>`:""}</div>${items.map(vItem).join("")}</div>`}).join("");
+}
+function copyFoods(items,msg){
+  const day=today(),add=items.map(f=>({...f,id:uidn()})),ids=add.map(x=>x.id);
+  dayRec(day).foods=[...dayRec(day).foods,...add];save("d-"+day);render();
+  toast(msg,()=>{dayRec(day).foods=dayRec(day).foods.filter(x=>!ids.includes(x.id));save("d-"+day)});
+}
 function vFood(){
   const T=targets(),t=totals(foodDay),left=T.kcal-t.k,foods=D[foodDay]?.foods||[];
-  const rec=[],seen=new Set();
+  const rec=[],seen=new Set(),yday=shift(today(),-1),yf=D[yday]?.foods||[];
   for(const d of Object.keys(D).sort().reverse()){for(const f of [...D[d].foods].reverse()){const s=`${f.amt} ${UNAME[f.unit]} ${f.name}`;if(!seen.has(s)){seen.add(s);rec.push(f)}}if(rec.length>=6)break}
   return setupNote()+`<section><div class="row between"><h1>${nice(foodDay)}</h1><div class="row"><button id="dprev" data-act="fday" data-v="-1">Previous day</button>${foodDay<today()?`<button id="dnext" data-act="fday" data-v="1">Next day</button>`:""}</div></div>
   <div class="row between" style="align-items:end"><div><span class="big">${r0(t.k)}</span> <span class="mute">of ${r0(T.kcal)} calories</span></div><span class="num ${left<0?"over":""}">${r0(Math.abs(left))} ${left<0?"over target":"left"}</span></div>${bar(t.k,T.kcal)}
   <div class="macros num">${MACROS.map(([n,k,c])=>`<div><span>${n}<br><b>${r0(t[k])}</b> / ${T[k]} g</span>${bar(t[k],T[k],c)}</div>`).join("")}</div></section>
-  <section class="panel"><label for="entry" style="font-size:16px;color:var(--ink);font-weight:600">What did you eat?</label>
+  <section class="panel">${foodDay===today()&&!foods.length&&yf.length?`<div class="chips" style="margin-bottom:12px"><button id="copyday" data-act="copyday">Log same as yesterday (${r0(totals(yday).k)} cal)</button></div>`:""}<label for="entry" style="font-size:16px;color:var(--ink);font-weight:600">What did you eat?</label>
   <textarea id="entry" placeholder="8 oz chicken breast, 200 g rice, 0.5 lb broccoli, 2 eggs">${esc(entry)}</textarea>
   <div class="row between" style="gap:10px;align-items:start"><p class="small mute" style="flex:1;min-width:200px">Type an amount and a food. Use oz, g, lb, kg, cups, tbsp or a count. Cooked and raw weights differ, so check the match below.</p><button id="scanbtn" data-act="scan" class="scanb"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Scan a barcode</button></div>
   <div id="draft">${vDraft()}</div>
@@ -1047,7 +1216,7 @@ function vFood(){
   ${mealOpen&&foods.length?`<form id="mealform" class="panel mform"><label>Meal name<input id="ml-name" required maxlength="40" placeholder="Breakfast shake" autocomplete="off"></label>
     <fieldset><legend class="small mute">Foods in this meal</legend>${foods.map(f=>`<label class="altchk"><input type="checkbox" name="mf" value="${esc(f.id)}" checked><span>${esc(f.name)} <span class="mute num">· ${r0(f.k)} cal</span></span></label>`).join("")}</fieldset>
     <div class="row"><button class="primary" id="mlsave">Save meal</button><button type="button" class="text" id="mlcancel" data-act="mealcancel">Cancel</button></div><p class="small mute">The meal shows up above, so you can log all of it with one tap.</p></form>`:""}
-  ${foods.length?`<div>${foods.map(f=>`<div class="item"><div><b>${esc(f.name)}</b><div class="small mute num">${esc(f.amt)} ${f.unit==="each"?"× ":UNAME[f.unit]||""}${f.unit==="g"?"":` (${r0(f.g)} g)`} · ${r0(f.p)} P, ${r0(f.c)} C, ${r0(f.f)} F${f.est?" · estimate":""}</div></div><span class="num">${r0(f.k)} cal</span><button class="text" id="rm-${f.id}" data-act="rmfood" data-id="${f.id}" aria-label="Remove ${esc(f.name)}">Remove</button></div>`).join("")}</div>`:`<p class="mute">Nothing logged for this day. Your foods will appear here with calories and macros.</p>`}</section>
+  ${foods.length?`<p class="small mute">Tap a food to change how much you ate.</p>`:""}${vLogged(foods)}</section>
   ${vMacros()}
   <section><details id="labelbox"><summary>Add a food from its label</summary><form id="labelform" class="grid" style="padding-block:10px">
   <label>Food name<input id="lf-name" required maxlength="80"></label><label>Serving weight<input id="lf-amt" type="number" min="0.1" step="any" required></label><label>Weight unit<select id="lf-unit">${opts({g:"g",oz:"oz",lb:"lb"},"g")}</select></label>
@@ -1091,7 +1260,7 @@ function vMacros(){
   ${logged.length?chart+`<div class="keys">${mview==="k"?MACROS.map(([n,,c])=>`<span style="--c:${c}">${n}</span>`).join("")+`<span style="--c:var(--ink)">Target ${r0(T.kcal)} cal</span>`:`<span style="--c:var(--ink)">Target ${T[mview]} g</span>`}</div><p class="small mute">Tap a day to open it.</p>`:`<p class="mute">Log food on a few days to see your trend here.</p>`}</div></section>`;
 }
 function vDraft(){
-  if(!draft.length)return"";
+  if(!draft.length)return MEALS.length||Object.values(D).some(x=>x.foods?.length)?vMealSel():"";
   const ok=draft.filter(calc),sum=ok.reduce((n,d)=>n+calc(d).k,0);
   return draft.map((d,i)=>{
     const c=calc(d),f=getFood(d.key);const o={};if(!f)o[""]="Choose a food";
@@ -1101,7 +1270,7 @@ function vDraft(){
     <div class="flds"><select id="df-${i}" data-i="${i}" data-d="key" aria-label="Food match">${opts(o,d.key)}</select><input id="da-${i}" data-i="${i}" data-d="amt" type="number" inputmode="decimal" min="0" step="any" aria-label="Amount" value="${d.amt??""}"><select id="du-${i}" data-i="${i}" data-d="unit" aria-label="Unit">${opts(uu,d.unit)}</select></div>
     ${d.msg&&!c?`<p class="small over">${esc(d.msg)}</p>`:""}${d.err?`<p class="small over">${esc(d.err)}</p>`:""}
     ${d.kind!=="exact"?`<div class="row"><span class="small mute">${f?"Closest match. Change it if it's wrong.":"Not in the food list."}</span>${sample?`<button class="text" id="ask-${i}" data-act="ask" data-i="${i}" ${asking>=0?"disabled":""}>${asking===i?"Estimating…":"Estimate with Claude"}</button>`:f?"":`<span class="small mute">Add it from its label at the bottom of this page.</span>`}</div>`:""}</div>`}).join("")+
-  `<div class="row" style="padding-block:14px"><button class="primary" id="logit" data-act="logfood" ${ok.length?"":"disabled"}>Log ${ok.length} ${ok.length===1?"food":"foods"}, <span id="dsum">${r0(sum)}</span> calories</button></div>`;
+  vMealSel()+`<div class="row" style="padding-block:14px"><button class="primary" id="logit" data-act="logfood" ${ok.length?"":"disabled"}>Log ${ok.length} ${ok.length===1?"food":"foods"}, <span id="dsum">${r0(sum)}</span> calories</button></div>`;
 }
 /* ---------- strength chart per lift ---------- */
 let liftOpen=null;
@@ -2249,8 +2418,8 @@ M.addEventListener("click",async e=>{
     case"sharew":openCard(d.k);break;
     case"mealopen":mealOpen=true;render();document.getElementById("ml-name")?.focus();break;
     case"mealcancel":mealOpen=false;render();document.getElementById("mealopen")?.focus();break;
-    case"meal":{const m=MEALS.find(x=>x.id===d.id);if(!m)break;const day=foodDay,add=m.items.map(f=>({...f,id:uidn()})),ids=add.map(x=>x.id);dayRec(day).foods=[...dayRec(day).foods,...add];save("d-"+day);render();
-      toast(`Logged ${m.name}`,()=>{dayRec(day).foods=dayRec(day).foods.filter(x=>!ids.includes(x.id));save("d-"+day)});break}
+    case"meal":{const m=MEALS.find(x=>x.id===d.id);if(!m)break;const day=foodDay,meal=curMeal(),add=m.items.map(f=>({...f,id:uidn(),meal})),ids=add.map(x=>x.id);dayRec(day).foods=[...dayRec(day).foods,...add];save("d-"+day);render();
+      toast(`Logged ${m.name} to ${MEALN[meal].toLowerCase()}`,()=>{dayRec(day).foods=dayRec(day).foods.filter(x=>!ids.includes(x.id));save("d-"+day)});break}
     case"mealrm":{const old=MEALS,m=old.find(x=>x.id===d.id);if(!m)break;MEALS=old.filter(x=>x!==m);save("foods");render();toast(`Deleted ${m.name}`,()=>{MEALS=old;save("foods")});break}
     case"swap":swapOpen=swapOpen?.day===d.day&&swapOpen.slot===d.slot?null:{day:d.day,slot:d.slot};render();if(swapOpen)document.getElementById("alts")?.scrollIntoView({block:"nearest",behavior:"smooth"});break;
     case"hold":startHold(+d.sec,!!d.side,d.name);break;
@@ -2275,11 +2444,16 @@ M.addEventListener("click",async e=>{
     case"addset":{const {k}=setRec(d.ex,+d.n);save("w-"+k);render();break}
     case"mview":mview=d.v;render();break;
     case"fpick":if(d.v<=today()){foodDay=d.v;render();scrollTo({top:0,behavior:REDUCED?"auto":"smooth"})}break;
-    case"fday":foodDay=shift(foodDay,+d.v);if(foodDay>today())foodDay=today();render();break;
-    case"again":{const src=Object.values(D).flatMap(x=>x.foods).find(x=>x.id===d.id);if(!src)break;const day=foodDay,n={...src,id:uidn()};dayRec(day).foods=[...dayRec(day).foods,n];save("d-"+day);render();toast(`Logged ${n.name}`,()=>{dayRec(day).foods=dayRec(day).foods.filter(x=>x.id!==n.id);save("d-"+day)});break}
-    case"logfood":{const day=foodDay,rec=dayRec(day),add=draft.map(x=>({x,c:calc(x),f:getFood(x.key)})).filter(z=>z.c).map(({x,c,f})=>({id:uidn(),name:f.name,amt:x.amt,unit:x.unit,g:r1(c.g),k:r1(c.k),p:r1(c.p),c:r1(c.c),f:r1(c.f),est:!!f.est}));
+    case"fday":editId=null;foodDay=shift(foodDay,+d.v);if(foodDay>today())foodDay=today();render();break;
+    case"again":{const src=Object.values(D).flatMap(x=>x.foods).find(x=>x.id===d.id);if(!src)break;const day=foodDay,n={...src,id:uidn(),meal:curMeal()};dayRec(day).foods=[...dayRec(day).foods,n];save("d-"+day);render();toast(`Logged ${n.name}`,()=>{dayRec(day).foods=dayRec(day).foods.filter(x=>x.id!==n.id);save("d-"+day)});break}
+    case"logfood":{const day=foodDay,rec=dayRec(day),meal=curMeal(),add=draft.map(x=>({x,c:calc(x),f:getFood(x.key)})).filter(z=>z.c).map(({x,c,f})=>({id:uidn(),name:f.name,amt:x.amt,unit:x.unit,g:r1(c.g),k:r1(c.k),p:r1(c.p),c:r1(c.c),f:r1(c.f),est:!!f.est,key:f.key,meal}));
       rec.foods=[...rec.foods,...add];draft=draft.filter(x=>!calc(x));entry=draft.map(x=>x.raw).join(", ");save("d-"+day);render();
-      const ids=add.map(x=>x.id);toast(`Logged ${add.length} ${add.length===1?"food":"foods"}`,()=>{dayRec(day).foods=dayRec(day).foods.filter(x=>!ids.includes(x.id));save("d-"+day)});break}
+      const ids=add.map(x=>x.id);toast(`Logged ${add.length} ${add.length===1?"food":"foods"} to ${MEALN[meal].toLowerCase()}`,()=>{dayRec(day).foods=dayRec(day).foods.filter(x=>!ids.includes(x.id));save("d-"+day)});break}
+    case"fedit":editId=editId===d.id?null:d.id;render();if(editId){const el=document.getElementById("fe-amt");el?.focus();el?.select()}break;
+    case"fesave":saveEdit();break;
+    case"fecancel":{const id=editId;editId=null;render();document.getElementById("fi-"+id)?.focus();break}
+    case"copyday":{const items=D[shift(today(),-1)]?.foods||[];if(!items.length||(D[today()]?.foods||[]).length)break;copyFoods(items,`Logged yesterday's ${items.length} ${items.length===1?"food":"foods"}`);break}
+    case"copymeal":{const items=(D[foodDay]?.foods||[]).filter(f=>mealOf(f)===d.v);if(!items.length)break;copyFoods(items,`Copied ${(MEALN[d.v]||"Other").toLowerCase()} to today: ${items.length} ${items.length===1?"food":"foods"}`);break}
     case"rmfood":{const day=foodDay,old=dayRec(day).foods,it=old.find(x=>x.id===d.id),at=old.indexOf(it);dayRec(day).foods=old.filter(x=>x!==it);save("d-"+day);render();toast(`Removed ${it.name}`,()=>{dayRec(day).foods.splice(at,0,it);save("d-"+day)});break}
     case"ask":await ask(+d.i);break;
     case"bw":{const v=+document.getElementById("bw").value;if(!(v>=50&&v<=900)){toast("Enter a weight between 50 and 900 lb.");break}dayRec(today()).weight=v;P.weight=v;save("d-"+today());save("profile");render();toast("Weight saved");break}
@@ -2298,6 +2472,7 @@ M.addEventListener("click",async e=>{
 M.addEventListener("input",e=>{
   const t=e.target,d=t.dataset;if(!ready)return;
   if(t.id==="hpaste"&&!t.dataset.done){const v=t.value;if(v.trim().length>=6&&/:/.test(v)){t.value="";t.blur();pasteHealth(v)}return}
+  if(t.id==="fe-amt"){feSum();return}
   if(t.id==="entry"){entry=t.value;draft=reparse(entry);document.getElementById("draft").innerHTML=vDraft();return}
   if(d.in){const {k,s}=setRec(d.ex,+d.j);s[d.in]=t.value===""?"":Math.max(0,+t.value);save("w-"+k);const l=document.getElementById("load-"+d.ex);if(l&&d.in==="w"&&t.value)l.innerHTML=loadHTML(t.value);return}
   if(d.d==="amt"){const x=draft[d.i];x.amt=+t.value||null;const c=calc(x);document.getElementById("dk-"+d.i).textContent=c?r0(c.k)+" cal":"";const ok=draft.filter(calc);const btn=document.getElementById("logit");btn.disabled=!ok.length;btn.innerHTML=`Log ${ok.length} ${ok.length===1?"food":"foods"}, ${r0(ok.reduce((n,q)=>n+calc(q).k,0))} calories`}
@@ -2305,6 +2480,8 @@ M.addEventListener("input",e=>{
 M.addEventListener("paste",e=>{if(e.target.id!=="hpaste"||!ready)return;const v=e.clipboardData?.getData("text");if(!v)return;e.preventDefault();e.target.dataset.done="1";e.target.value="";e.target.blur();pasteHealth(v)});
 M.addEventListener("change",e=>{
   const t=e.target,d=t.dataset;if(!ready)return;
+  if(t.id==="mealsel"){mealPick={v:t.value,base:clockMeal()};return}
+  if(t.id==="fe-unit"){feSum();return}
   if(t.id==="p-askRir"){P.askRir=t.checked;if(!t.checked)rirAsk=null;save("profile");toast(t.checked?"You'll be asked after each set.":"You won't be asked after sets.");return}
   if(t.id==="altall"){swapAll=t.checked;render();document.getElementById("altall")?.focus();return}
   if(d.d==="key"){const x=draft[d.i];x.key=t.value;x.kind="exact";if(x.want){[x.amt,x.unit]=x.want;x.want=null}fit(x);document.getElementById("draft").innerHTML=vDraft()}
@@ -2321,10 +2498,11 @@ M.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.p)e.target
 M.addEventListener("toggle",e=>{const t=e.target;if(t.classList?.contains("wu")){const id=t.id.slice(3);if(t.open)wuOpen.add(id);else wuOpen.delete(id)}if(t.id==="recd")try{localStorage.setItem("ui-health-open",e.target.open?"1":"0")}catch(err){}},true);
 M.addEventListener("submit",e=>{
   e.preventDefault();if(!ready)return;
+  if(e.target.id==="feform")return saveEdit();
   if(e.target.id==="ciform")return saveCheckin();if(e.target.id==="cdform")return saveCardio();
   if(e.target.id==="mealform"){const name=document.getElementById("ml-name").value.trim().slice(0,40),pick=[...e.target.querySelectorAll('input[name="mf"]:checked')].map(x=>x.value),foods=(D[foodDay]?.foods||[]).filter(f=>pick.includes(f.id));
     if(!name){toast("Give the meal a name.");return}if(!foods.length){toast("Pick at least one food for the meal.");return}
-    const m={id:uidn(),name,items:foods.map(({id,...f})=>f)};MEALS=[m,...MEALS.filter(x=>x.name.toLowerCase()!==name.toLowerCase())].slice(0,50);mealOpen=false;save("foods");render();toast(`Saved ${name}. Find it under Saved meals.`);return}
+    const m={id:uidn(),name,items:foods.map(({id,meal,...f})=>f)};MEALS=[m,...MEALS.filter(x=>x.name.toLowerCase()!==name.toLowerCase())].slice(0,50);mealOpen=false;save("foods");render();toast(`Saved ${name}. Find it under Saved meals.`);return}
   const g=id=>document.getElementById("lf-"+id).value;
   const m=100/(+g("amt")*WG[g("unit")]);const f={k:r1(g("k")*m),p:r1(g("p")*m),c:r1(g("c")*m),f:r1(g("f")*m)};
   if(f.k>905||f.p+f.c+f.f>106){toast("Those numbers are too high for that serving weight. Check the label.");return}
@@ -2350,14 +2528,14 @@ function importCode(text){
     else if(["style","goal","level","equip","sex","curlType"].includes(k)){const ok={style:STYLES,goal:GOALS,level:{beg:1,mid:1,adv:1},equip:EQUIP,sex:{m:1,f:1,x:1},curlType:{bar:1,db:1}}[k];if(Object.hasOwn(ok,v))NP[k]=v}
     else if(v===null&&d===null)NP[k]=null;else if(num(v,0,10000))NP[k]=v}
   const ND={},NW={};
-  for(const d in o.D)if(date(d)){const x=o.D[d]||{},foods=(Array.isArray(x.foods)?x.foods:[]).filter(f=>f&&["amt","g","k","p","c","f"].every(k=>num(f[k],0,100000))&&UNAME[f.unit]).map(f=>({id:safe(f.id)?f.id:uidn(),name:str(f.name,120),amt:f.amt,unit:f.unit,g:f.g,k:f.k,p:f.p,c:f.c,f:f.f,est:!!f.est}));ND[d]={foods};if(num(x.weight,50,900))ND[d].weight=x.weight}
+  for(const d in o.D)if(date(d)){const x=o.D[d]||{},foods=(Array.isArray(x.foods)?x.foods:[]).filter(f=>f&&["amt","g","k","p","c","f"].every(k=>num(f[k],0,100000))&&UNAME[f.unit]).map(f=>({id:safe(f.id)?f.id:uidn(),name:str(f.name,120),amt:f.amt,unit:f.unit,g:f.g,k:f.k,p:f.p,c:f.c,f:f.f,est:!!f.est,...(typeof f.key==="string"&&f.key.length<=130?{key:f.key}:{}),...(MEALK.some(m=>m[0]===f.meal)?{meal:f.meal}:{})}));ND[d]={foods};if(num(x.weight,50,900))ND[d].weight=x.weight}
   for(const k in o.W){const w=o.W[k];if(!w||!date(w.date)||!SPLITS[w.day])continue;const ex={};for(const id in w.ex||{})if(EXM[id]&&Array.isArray(w.ex[id]))ex[id]=w.ex[id].slice(0,30).map(s=>({w:num(s?.w,0,5000)?s.w:"",r:num(s?.r,0,1000)?s.r:"",done:!!s?.done,...(s?.top?{top:true}:{}),...([0,1,2,3,4].includes(s?.rir)?{rir:s.rir}:{})}));const ids=(a,m)=>Array.isArray(a)?[...new Set(a.filter(id=>typeof id==="string"&&Object.hasOwn(m,id)))]:[];NW[wkey(w.date,w.day)]={date:w.date,day:w.day,ex,...(w.deload?{deload:true}:{}),...(typeof w.lite==="boolean"?{lite:w.lite}:{}),...(w.core?{core:ids(w.core,COREM)}:{}),...(w.str?{str:ids(w.str,STRM)}:{})}}
   const NC=o.C.slice(0,400).filter(f=>f&&["k","p","c","f"].every(k=>num(f[k],0,1000))&&f.name).map(f=>{const u={};for(const k of ["each","cup"])if(num(f.u?.[k],.1,5000))u[k]=f.u[k];const name=str(f.name,120);return{name,key:"my:"+name.toLowerCase(),al:[name],k:f.k,p:f.p,c:f.c,f:f.f,u,est:!!f.est,...(/^\d{6,14}$/.test(f.code)?{code:f.code}:{})}});
   const NH={},NR={};
   if(o.H&&typeof o.H==="object")for(const d in o.H)if(date(d)){const x=o.H[d]||{},v={};for(const [k,a,b] of [["sleep",0,16],["rhr",30,120],["hrv",5,250],["energy",1,5],["sore",1,5]])if(num(x[k],a,b))v[k]=x[k];NH[d]=v}
   if(o.R&&typeof o.R==="object")for(const d in o.R)if(date(d)){const it=(Array.isArray(o.R[d]?.items)?o.R[d].items:[]).slice(0,30).filter(c=>c&&Object.hasOwn(CT,c.type)&&num(c.min,1,1440)).map(c=>({id:safe(c.id)?c.id:uidn(),type:c.type,min:c.min,...(num(c.mi,0,200)?{mi:c.mi}:{}),...(num(c.hr,40,230)?{hr:c.hr}:{})}));NR[d]={items:it}}
   const fok=f=>f&&["amt","g","k","p","c","f"].every(k=>num(f[k],0,100000))&&UNAME[f.unit];
-  const NM=(Array.isArray(o.M)?o.M:[]).slice(0,50).filter(m=>m&&Array.isArray(m.items)&&m.items.length).map(m=>({id:safe(m.id)?m.id:uidn(),name:str(m.name,40)||"Meal",items:m.items.slice(0,30).filter(fok).map(f=>({name:str(f.name,120),amt:f.amt,unit:f.unit,g:f.g,k:f.k,p:f.p,c:f.c,f:f.f,est:!!f.est}))})).filter(m=>m.items.length);
+  const NM=(Array.isArray(o.M)?o.M:[]).slice(0,50).filter(m=>m&&Array.isArray(m.items)&&m.items.length).map(m=>({id:safe(m.id)?m.id:uidn(),name:str(m.name,40)||"Meal",items:m.items.slice(0,30).filter(fok).map(f=>({name:str(f.name,120),amt:f.amt,unit:f.unit,g:f.g,k:f.k,p:f.p,c:f.c,f:f.f,est:!!f.est,...(typeof f.key==="string"&&f.key.length<=130?{key:f.key}:{})}))})).filter(m=>m.items.length);
   const old=clone({P,D,W,C,H,R,M:MEALS}),dk=Object.keys(ND),wk=Object.keys(NW),hk=Object.keys(NH),rk=Object.keys(NR);
   P=NP;MEALS=[...NM,...MEALS.filter(x=>!NM.some(n=>n.id===x.id))].slice(0,50);Object.assign(D,ND);Object.assign(W,NW);Object.assign(H,NH);Object.assign(R,NR);C=[...NC,...C.filter(x=>!NC.some(n=>n.key===x.key))].slice(0,400);
   const keys=["profile","foods",...dk.map(k=>"d-"+k),...wk.map(k=>"w-"+k),...hk.map(k=>"h-"+k),...rk.map(k=>"c-"+k)];keys.forEach(save);
