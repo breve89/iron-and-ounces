@@ -138,7 +138,12 @@ summary{cursor:pointer;padding-block:10px;font-weight:700;color:var(--accent)}
 .mcard .big2{font:800 38px/1 var(--display);color:var(--mc);font-variant-numeric:tabular-nums}
 .msrc{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;font-size:13px;border-top:1px solid var(--line);padding-top:7px;line-height:1.35}
 .legend{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute)}.legend i{flex:1;max-width:220px;height:6px;border-radius:3px;background:linear-gradient(90deg,rgb(79,208,255),rgb(255,209,102),rgb(255,77,94))}
-.mlist{display:flex;flex-wrap:wrap;gap:6px}.mlist button{min-height:36px;padding:4px 12px;border-radius:999px;font-size:13.5px;font-weight:600;display:flex;gap:7px;align-items:center;background:var(--panel)}.mlist i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}.mlist span{color:var(--mute);font-variant-numeric:tabular-nums}.mlist button[aria-pressed="true"]{border-color:var(--c);background:var(--panel2)}
+.rhead{display:grid;gap:6px}.rline{display:flex;gap:9px;align-items:baseline;margin:0}.rline i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c);transform:translateY(1px)}.rline b{color:var(--c);font:800 14px/1.3 var(--display);text-transform:uppercase;letter-spacing:.03em}
+.rwarn{margin:2px 0 0;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--red) 55%,var(--line));background:color-mix(in srgb,var(--red) 12%,var(--panel))}
+.legend3{display:flex;flex-wrap:wrap;gap:4px 0;font-size:12.5px;color:var(--mute)}.legend3 span{display:flex;align-items:center;gap:6px}.legend3 span+span:before{content:"·";margin:0 8px}.legend3 i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.hview{position:absolute;left:10px;top:10px;display:flex;gap:6px}.hview button{min-height:44px;padding:6px 14px;border-radius:999px;background:#0b1424cc;font-size:13.5px}
+.mlist .st{color:var(--c);font:800 11px/1 var(--display);text-transform:uppercase;letter-spacing:.04em}
+.mlist{display:flex;flex-wrap:wrap;gap:6px}.mlist button{min-height:44px;padding:4px 12px;border-radius:999px;font-size:13.5px;font-weight:600;display:flex;gap:7px;align-items:center;background:var(--panel)}.mlist i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}.mlist span{color:var(--mute);font-variant-numeric:tabular-nums}.mlist button[aria-pressed="true"]{border-color:var(--c);background:var(--panel2)}
 .radar{display:block;width:100%;max-width:420px;margin:0 auto}.radar text{font:12.5px var(--body)}.radar .rl{fill:var(--ink);font-weight:700}.radar .rv{fill:var(--mute)}
 .keys{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mute)}.keys span{display:flex;align-items:center;gap:6px}.keys span:before{content:"";width:14px;height:3px;border-radius:2px;background:var(--c)}
 .hpaste{display:grid;gap:4px;max-width:420px}.hpaste label{color:var(--ink);font-weight:600}
@@ -821,7 +826,7 @@ upright|Hands about shoulder-width|Lift the elbows out to the sides to shoulder 
 wristcurl|Forearms on your thighs, wrists over the knees|Curl the wrists up, then lower slowly|Using momentum from the arms
 tap|High plank, feet a little wide|Tap the opposite shoulder without letting the hips rock|Twisting the hips side to side`.split("\n").map(l=>{const [k,...t]=l.split("|");return[k,t]}));
 const tipsFor=e=>TIPX[e.id]||TIPS[PAT[e.focus]]||["","",""];
-const BACKM=["ub","la","lb","gl","ha","ca","tr"];
+const BACKM=["ub","la","lb","gl","ha","ca","tr","rd"];
 let tipOpen=null,holoEx=null;
 function tipsHTML(e){
   const [a,b,mis]=tipsFor(e),wt=Object.entries(EXMUS[e.id]||{}).sort((x,y)=>y[1]-x[1]),main=wt.filter(x=>x[1]>=.8),also=wt.filter(x=>x[1]<.8);
@@ -1079,23 +1084,23 @@ hollow|Hollow hold|brace|w|3 × 25 sec|25||Arms overhead, shoulders and legs jus
 rkc|Hard-style plank|brace|w|3 × 20 sec|20||Pull your elbows toward your toes and squeeze everything|ab1
 abwheel|Ab wheel rollout|brace|w|3 × 8||| From your knees, roll out only as far as your back stays flat|ab1 la.3
 bodysaw|Body saw|brace|w|3 × 10|||Plank on your forearms, rock forward and back from the shoulders|ab1
-pallof|Pallof press|rotate|c|3 × 10 per side||1|Stand side-on to the cable, press out and don't let it turn you|ab1
+pallof|Pallof press|rotate|c|3 × 10 per side||1|Stand side-on to the cable, press out and don't let it turn you|ob1 ab.6
 birddog|Bird dog|rotate|w|3 × 8 per side||1|Reach long with the opposite arm and leg, hips level|ab.8 lb.5 gl.3
-chop|Cable woodchop|rotate|c|3 × 10 per side||1|Turn from the hips and chest, arms stay long|ab1 sh.2
-russian|Russian twist|rotate|w|3 × 20 total|||Lean back, feet down for easier, turn your chest side to side|ab1
-renegade|Renegade row|rotate|d|3 × 6 per side||1|Wide feet, row without letting your hips twist|ab.8 la.5 ub.4
-shoulderTap|Plank shoulder tap|rotate|w|3 × 20 total|||Wide feet, keep your hips still as you tap|ab1 sh.2
+chop|Cable woodchop|rotate|c|3 × 10 per side||1|Turn from the hips and chest, arms stay long|ob1 ab.4 fd.2
+russian|Russian twist|rotate|w|3 × 20 total|||Lean back, feet down for easier, turn your chest side to side|ob1 ab.4
+renegade|Renegade row|rotate|d|3 × 6 per side||1|Wide feet, row without letting your hips twist|ob.6 ab.6 la.5 ub.4
+shoulderTap|Plank shoulder tap|rotate|w|3 × 20 total|||Wide feet, keep your hips still as you tap|ab.8 ob.4 fd.2
 hangknee|Hanging knee raise|flex|w|3 × 10|||Hang from a bar, curl your knees toward your chest, no swinging|ab1 fa.4
 revcrunch|Reverse crunch|flex|w|3 × 12|||Lift your hips off the floor by curling your pelvis up|ab1
 cablecrunch|Kneeling cable crunch|flex|c|3 × 12|||Hold the rope by your head, curl your ribs to your hips|ab1
 vup|V-up|flex|w|3 × 10|||Reach for your toes, lower slowly|ab1
 decsit|Decline sit-up|flex|m|3 × 12|||Arms crossed, curl up one segment at a time|ab1
 legraise|Lying leg raise|flex|w|3 × 12|||Hands under your hips, lower until your back starts to lift|ab1
-sideplank|Side plank|side|w|3 × 30 sec per side|30|1|Hips high, body in a straight line|ab1 gl.3
-suitcase|Suitcase carry|side|d|3 × 30 sec per side|30|1|One heavy dumbbell, walk tall without leaning|ab1 fa.6 ub.3
-copen|Copenhagen plank|side|w|3 × 20 sec per side|20|1|Top leg on a bench, bottom leg off the floor|ab1 gl.3
-cableside|Cable side bend|side|c|3 × 12 per side||1|Bend away from the cable, slow on the way back|ab1
-sidecrunch|Side-plank hip dip|side|w|3 × 10 per side||1|From a side plank, lower your hip and drive it up|ab1`.split("\n").map(l=>{const [id,name,kind,eq,dose,sec,side,cue,mus]=l.split("|");return{id,name,kind,eq,dose,sec:+sec||0,side:!!side,cue:cue.trim(),mus:Object.fromEntries(mus.split(" ").map(t=>[t.slice(0,2),+t.slice(2)]))}});
+sideplank|Side plank|side|w|3 × 30 sec per side|30|1|Hips high, body in a straight line|ob1 ab.3 gl.3
+suitcase|Suitcase carry|side|d|3 × 30 sec per side|30|1|One heavy dumbbell, walk tall without leaning|ob1 ab.3 fa.6 ub.3
+copen|Copenhagen plank|side|w|3 × 20 sec per side|20|1|Top leg on a bench, bottom leg off the floor|ob1 ab.3 gl.3
+cableside|Cable side bend|side|c|3 × 12 per side||1|Bend away from the cable, slow on the way back|ob1 ab.2
+sidecrunch|Side-plank hip dip|side|w|3 × 10 per side||1|From a side plank, lower your hip and drive it up|ob1 ab.3`.split("\n").map(l=>{const [id,name,kind,eq,dose,sec,side,cue,mus]=l.split("|");return{id,name,kind,eq,dose,sec:+sec||0,side:!!side,cue:cue.trim(),mus:Object.fromEntries(mus.split(" ").map(t=>[t.slice(0,2),+t.slice(2)]))}});
 const COREM=Object.fromEntries(CORE.map(c=>[c.id,c]));
 const COREDAY={chest:["brace","flex","side"],back:["brace","rotate","flex"],legs:["side","rotate","brace"],shoulders:["flex","side","rotate"],arms:["brace","rotate","flex"]};
 const STRETCH=`doorway|Doorway chest stretch|chest|30|1|Forearm on the door frame at shoulder height, step through until you feel the chest open|Chest
@@ -1532,14 +1537,14 @@ function vGoals(){
   ${Object.values(P.swaps).some(o=>Object.keys(o||{}).length)||Object.values(P.adds||{}).some(a=>a?.length)?`<div><button id="resetsw" data-act="resetsw">Undo all lift swaps and added lifts</button></div>`:""}`;
 }
 /* ---------- weekly check-in ---------- */
-// Weekly hard-set targets. A set counts fully for its main muscle and partly for the others it works. Each core move counts as 3 core sets.
-const VTGT={ch:10,ub:10,la:10,sh:10,qu:10,ha:8,gl:8,bi:8,tr:8,ca:6,ab:6,lb:4,fa:4};
+// Weekly hard-set targets. A set counts fully for its main muscle and partly for the others it works. Each core move counts as 3 sets, split between core and obliques.
+const VTGT={ch:10,ub:10,la:10,fd:6,sd:8,rd:8,qu:10,ha:8,gl:8,bi:8,tr:8,ca:6,ab:6,ob:4,lb:4,fa:4};
 let wkOff=0;
 function weekReview(mon){
   const end=shift(mon,7),inW=d=>d>=mon&&d<end,T=targets();
   const ws=Object.values(W).filter(w=>inW(w.date)&&(doneSets(w).length||(w.core||[]).length));
   const vol=Object.fromEntries(MK.map(m=>[m,0]));let sets=0,lb=0;
-  for(const w of ws){for(const x of doneSets(w)){sets++;lb+=x.w*x.r;const mm=EXMUS[x.id]||{};for(const m in mm)vol[m]+=mm[m]}vol.ab+=3*(w.core||[]).length}
+  for(const w of ws){for(const x of doneSets(w)){sets++;lb+=x.w*x.r;const mm=EXMUS[x.id]||{};for(const m in mm)vol[m]+=mm[m]}for(const id of w.core||[]){const cm=COREM[id]?.mus||{ab:1},n=(cm.ab||0)+(cm.ob||0)||1;vol.ab+=3*(cm.ab||0)/n;vol.ob+=3*(cm.ob||0)/n}}
   const best=(id,pred)=>{let b=0,set=null;for(const w of Object.values(W))if(pred(w.date))for(const x of (w.ex?.[id]||[]))if(x&&x.done&&+x.w>0&&+x.r>0){const e=oneRM(+x.w,+x.r);if(e>b){b=e;set=x}}return{b,set}};
   const prs=[];for(const id of new Set(ws.flatMap(w=>doneSets(w).map(x=>x.id)))){if(!EXM[id]||EXM[id].eq==="w")continue;const now=best(id,inW),was=best(id,d=>d<mon);if(now.b>0&&was.b>0&&now.b>was.b+.5)prs.push({id,set:now.set,gain:now.b-was.b})}
   prs.sort((a,b)=>b.gain-a.gain);
@@ -1618,37 +1623,37 @@ const ACHKG={"Heavy hauler":" (100,000 lb, about 45,359 kg)","225 bench":" (225 
 const statTile=(b,s)=>`<div class="stat"><b>${b}</b><small>${s}</small></div>`;
 function vAch(g){const a=achievements(g);return `<section><h2>Achievements <span class="mute num">${a.filter(x=>x.got).length} of ${a.length}</span></h2><div class="badges">${a.map(x=>`<div class="badge${x.got?" got":""}"><span class="chip">${ic(x.got?"medal":"lock")}</span><b>${x.n}</b><small>${x.t}</small>${x.got?"":bar(x.v,x.m)}<small class="num">${x.got?"Unlocked":r0(x.v)+" / "+r0(x.m)}</small></div>`).join("")}</div></section>`}
 /* ---------- dashboard: muscle load, cardio, check-ins, training load ---------- */
-const MUS={ch:"Chest",sh:"Shoulders",tr:"Triceps",bi:"Biceps",fa:"Forearms",ub:"Upper back",la:"Lats",lb:"Lower back",ab:"Core",gl:"Glutes",qu:"Quads",ha:"Hamstrings",ca:"Calves"};
+const MUS={ch:"Chest",fd:"Front delts",sd:"Side delts",rd:"Rear delts",tr:"Triceps",bi:"Biceps",fa:"Forearms",ub:"Upper back",la:"Lats",lb:"Lower back",ab:"Core",ob:"Obliques",gl:"Glutes",qu:"Quads",ha:"Hamstrings",ca:"Calves"};
 // Share of each set that lands on each muscle. 1 = main mover.
-const EXMUS={};`bench ch1 tr.5 sh.4
-incdb ch1 sh.5 tr.4
-dbbench ch1 tr.4 sh.4
-incbar ch1 sh.5 tr.4
-machpress ch1 tr.4 sh.3
-dips ch.8 tr.8 sh.4
-cablefly ch1 sh.2
+const EXMUS={};`bench ch1 tr.5 fd.4
+incdb ch1 fd.5 tr.4
+dbbench ch1 tr.4 fd.4
+incbar ch1 fd.5 tr.4
+machpress ch1 tr.4 fd.3
+dips ch.8 tr.8 fd.4
+cablefly ch1 fd.2
 pec ch1
-lowfly ch1 sh.3
-dbfly ch1 sh.2
-push ch1 tr.5 sh.4 ab.2
-decpush ch1 sh.5 tr.5 ab.2
-widepush ch1 sh.3 tr.3 ab.2
-slowpush ch1 tr.5 sh.4 ab.2
+lowfly ch1 fd.3
+dbfly ch1 fd.2
+push ch1 tr.5 fd.4 ab.2
+decpush ch1 fd.5 tr.5 ab.2
+widepush ch1 fd.3 tr.3 ab.2
+slowpush ch1 tr.5 fd.4 ab.2
 dead lb1 gl.8 ha.8 ub.6 qu.4 fa.5 la.3
-row la.8 ub.9 bi.4 lb.4 sh.3
+row la.8 ub.9 bi.4 lb.4 rd.3
 pulldown la1 bi.5 ub.3
 pullup la1 bi.5 ub.4 fa.3
-cablerow ub1 la.7 bi.4 sh.2
+cablerow ub1 la.7 bi.4 rd.2
 dbrow la1 ub.6 bi.4
-tbar ub1 la.6 bi.3 sh.3
+tbar ub1 la.6 bi.3 rd.3
 straight la1 tr.2
-face sh.8 ub.7
+face rd.8 ub.7
 dbpull la.8 ch.4 tr.2
 dbrdl ha1 gl.7 lb.6 fa.3
 shrug ub1 fa.4
 invrow ub1 la.6 bi.4
 super lb1 gl.4
-snow sh.6 ub.7
+snow rd.6 ub.7
 squat qu1 gl.8 ha.3 lb.4 ab.3
 rdl ha1 gl.8 lb.6 fa.3
 press qu1 gl.6
@@ -1663,22 +1668,22 @@ hip gl1 ha.4
 airsq qu1 gl.5
 bridge gl1 ha.6
 step qu1 gl.7
-ohp sh1 tr.6 ub.3 ab.3
-dbohp sh1 tr.5
-machohp sh1 tr.5
-lat sh1 ub.2
-cablelat sh1
-rear sh1 ub.4
-revpec sh1 ub.5
-upright sh.8 ub.7 bi.3
-arnold sh1 tr.4
-front sh1
-pike sh1 tr.5
-elepike sh1 tr.6
-tap ab1 sh.4
-yraise sh.7 ub.7
-wall sh.6 ub.4
-closebench tr1 ch.6 sh.3
+ohp fd1 tr.6 ub.3 ab.3
+dbohp fd1 tr.5
+machohp fd1 tr.5
+lat sd1 ub.2
+cablelat sd1
+rear rd1 ub.4
+revpec rd1 ub.5
+upright sd.8 ub.7 bi.3
+arnold fd1 tr.4
+front fd1
+pike fd1 tr.5
+elepike fd1 tr.6
+tap ab1 fd.4
+yraise rd.7 ub.7
+wall rd.6 ub.4
+closebench tr1 ch.6 fd.3
 curl bi1 fa.4
 pushdown tr1
 dbcurl bi1 fa.3
@@ -1690,26 +1695,26 @@ preach bi1
 kick tr1
 chin bi.8 la.8 ub.3
 diamond tr1 ch.6
-bdip tr1 ch.3 sh.3
+bdip tr1 ch.3 fd.3
 towel bi1
 bwext tr1
-pushpress sh1 tr.6 qu.4 gl.3
-lyface sh.8 ub.7
+pushpress fd1 tr.6 qu.4 gl.3
+lyface rd.8 ub.7
 nordic ha1
 wchin la1 bi.6 ub.4 fa.3
 csrow ub1 la.7 bi.4
 cablepull la1 tr.2
 altcurl bi1 fa.4
 french tr1
-decbench ch1 tr.5 sh.2
-smithinc ch1 sh.5 tr.4
-incmach ch1 sh.5 tr.4
-cabpress ch1 tr.4 sh.3 ab.2
-landmine ch.8 sh.7 tr.4
-archer ch1 tr.5 sh.4 ab.3
+decbench ch1 tr.5 fd.2
+smithinc ch1 fd.5 tr.4
+incmach ch1 fd.5 tr.4
+cabpress ch1 tr.4 fd.3 ab.2
+landmine ch.8 fd.7 tr.4
+archer ch1 tr.5 fd.4 ab.3
 svend ch1
 hifly ch1
-incfly ch1 sh.3
+incfly ch1 fd.3
 pendlay ub1 la.8 bi.4 lb.4
 tbarrow ub1 la.7 bi.4 lb.3
 sealrow ub1 la.7 bi.4
@@ -1736,15 +1741,15 @@ abduct gl1
 sissy qu1
 seatcalf ca1
 dbcalf ca1
-smithohp sh1 tr.5
-dbstand sh1 tr.5 ab.3
-zpress sh1 tr.6 ab.4
-machlat sh1
-leanlat sh1
-cablerear sh1 ub.4
-bandpull sh.8 ub.7
-platefront sh1
-cablefront sh1
+smithohp fd1 tr.5
+dbstand fd1 tr.5 ab.3
+zpress fd1 tr.6 ab.4
+machlat sd1
+leanlat sd1
+cablerear rd1 ub.4
+bandpull rd.8 ub.7
+platefront fd1
+cablefront fd1
 ezcurl bi1 fa.4
 spider bi1
 conc bi1
@@ -1756,7 +1761,7 @@ ropepush tr1
 ohcable tr1
 dbskull tr1
 jm tr1 ch.4
-machdip tr1 ch.4 sh.3`.split("\n").forEach(l=>{const [id,...t]=l.split(" ");EXMUS[id]=Object.fromEntries(t.map(x=>[x.slice(0,2),+x.slice(2)]))});
+machdip tr1 ch.4 fd.3`.split("\n").forEach(l=>{const [id,...t]=l.split(" ");EXMUS[id]=Object.fromEntries(t.map(x=>[x.slice(0,2),+x.slice(2)]))});
 // name | amount unit | muscle load per unit | default effort (share of heart-rate reserve)
 const CT={run:["Run","mi",{qu:.57,ca:.65,ha:.35,gl:.35},.65],walk:["Walk","mi",{qu:.12,ca:.18,gl:.1,ha:.08},.3],ride:["Ride","min",{qu:.045,gl:.025,ca:.015,ha:.015},.55],
   row:["Row","min",{la:.03,ub:.03,qu:.03,ha:.02,bi:.015,gl:.015,lb:.015},.6],other:["Other cardio","min",{qu:.02,ca:.02,gl:.015,ab:.015},.5]};
@@ -1768,24 +1773,28 @@ const hoursAgo=d=>Math.max(0,(Date.now()-toDate(d).setHours(12))/36e5);
 function pace(c){if(!(c.mi>0&&c.min>0)||!["run","walk"].includes(c.type))return"";const p=c.min/c.mi,m=Math.floor(p),s=Math.round((p-m)*60);return s===60?`${m+1}:00/mi`:`${m}:${String(s).padStart(2,"0")}/mi`}
 const cardioDetail=c=>[c.mi>0?r1(c.mi)+" mi":"",c.min>0?r0(c.min)+" min":"",pace(c),c.hr>0?"avg "+c.hr+" bpm":""].filter(Boolean).join(" · ");
 
-/* Muscle load: hard sets and cardio from the last 10 days, fading with a 36-hour time constant. */
+/* Muscle load: hard sets and cardio from the last 10 days, fading with each muscle's own time constant in hours. */
+const TAU={qu:48,ha:48,gl:48,lb:48,ch:40,la:40,ub:40,fd:36,sd:36,rd:36,bi:28,tr:28,fa:28,ca:28,ab:28,ob:28};
+const RAW25=-8*Math.log(.75); // raw load where a muscle drops under 25
+const MST=[["Fresh","var(--good)",[60,207,122]],["Recovering","var(--yellow)",[245,197,66]],["Cooked","var(--red)",[239,90,94]]];
+const mst=t=>t>=55?2:t>=25?1:0;
 function muscleLoads(){
   const out={};for(const m in MUS)out[m]={gr:0,cr:0,t:0,gym:0,car:0,src:[]};
   const cut=shift(today(),-10);
   for(const w of Object.values(W)){
     if(!w||w.date<cut)continue;const s=doneSets(w),cr=(w.core||[]).filter(id=>COREM[id]);if(!s.length&&!cr.length)continue;
-    const k=Math.exp(-hoursAgo(w.date)/36),per={};
-    s.forEach(x=>{const mm=EXMUS[x.id];if(mm)for(const m in mm)per[m]=(per[m]||0)+mm[m]*k});
-    cr.forEach(id=>{const mm=COREM[id].mus;for(const m in mm)per[m]=(per[m]||0)+mm[m]*3*k});
+    const h=hoursAgo(w.date),k=m=>Math.exp(-h/(TAU[m]||36)),per={};
+    s.forEach(x=>{const mm=EXMUS[x.id];if(mm)for(const m in mm)per[m]=(per[m]||0)+mm[m]*k(m)});
+    cr.forEach(id=>{const mm=COREM[id].mus;for(const m in mm)per[m]=(per[m]||0)+mm[m]*3*k(m)});
     const det=[s.length?s.length+" sets":"",cr.length?cr.length+" core moves":""].filter(Boolean).join(", ");
     for(const m in per){out[m].gr+=per[m];out[m].src.push({d:w.date,label:(SPLITS[w.day]?.[0].replace(/s$/,"")||"Lifting")+" day",detail:det,v:per[m]})}
   }
   for(const d in R){
-    if(d<cut)continue;const k=Math.exp(-hoursAgo(d)/36);
+    if(d<cut)continue;const h=hoursAgo(d);
     for(const c of R[d].items||[]){const t=CT[c.type]||CT.other,amt=t[1]==="mi"?(c.mi>0?+c.mi:(+c.min||0)/(c.type==="walk"?18:10)):(+c.min||0);
-      for(const m in t[2]){const v=t[2][m]*amt*k;out[m].cr+=v;out[m].src.push({d,label:t[0],detail:cardioDetail(c),v})}}
+      for(const m in t[2]){const v=t[2][m]*amt*Math.exp(-h/(TAU[m]||36));out[m].cr+=v;out[m].src.push({d,label:t[0],detail:cardioDetail(c),v})}}
   }
-  for(const m in out){const o=out[m],raw=o.gr+o.cr;o.t=raw?100*(1-Math.exp(-raw/8)):0;const f=raw?o.t/raw:0;o.gym=o.gr*f;o.car=o.cr*f;o.src.forEach(s=>s.v*=f);o.src=o.src.filter(s=>s.v>=.5).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:b.v-a.v)}
+  for(const m in out){const o=out[m],raw=o.gr+o.cr;o.t=raw?100*(1-Math.exp(-raw/8)):0;o.st=mst(o.t);o.hrs=raw>RAW25?(TAU[m]||36)*Math.log(raw/RAW25):0;const f=raw?o.t/raw:0;o.gym=o.gr*f;o.car=o.cr*f;o.src.forEach(s=>s.v*=f);o.src=o.src.filter(s=>s.v>=.5).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:b.v-a.v)}
   return out;
 }
 const STOPS=[[0,[79,208,255]],[35,[255,209,102]],[75,[255,77,94]]];
@@ -1888,7 +1897,7 @@ function vRadar(ax,color){
    then meshed once with surface nets into a single continuous surface. Each vertex
    keeps how much it belongs to each muscle, so load colors blend across the skin. */
 const holo=document.createElement("div");holo.className="holo";
-holo.innerHTML=`<canvas id="holoCv" role="img" aria-label="3D body colored by muscle load. The muscle list below has the same details."></canvas><div class="holo-hint" id="holoHint">Building 3D body…</div><div class="mcard" id="mcard" hidden></div>`;
+holo.innerHTML=`<canvas id="holoCv" role="img" aria-label="3D body colored by recovery. The muscle list below has the same details."></canvas><div class="holo-hint" id="holoHint">Building 3D body…</div><div class="hview" id="hview" role="group" aria-label="Turn the body" hidden><button id="hfront" data-act="hview" data-v="0">Front</button><button id="hback" data-act="hview" data-v="1">Back</button></div><div class="mcard" id="mcard" hidden></div>`;
 let G=null,holoState="",selM=null,threeP=null;
 const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function loadThree(){if(window.THREE)return Promise.resolve();return threeP||(threeP=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)}))}
@@ -1940,7 +1949,7 @@ function sculpt(){
   for(const s of [1,-1]){for(const [y,ry,z] of [[1.237,.033,.093],[1.168,.038,.094],[1.099,.038,.092]])El([.034*s,y,z],[.029,ry,.02],"ab",.018)}
   El([0,1.005,.056],[.07,.072,.03],"ab",.06);                  // lower stomach
   for(const s of [1,-1]){
-    El([.108*s,1.085,.024],[.036,.09,.062],"ab",.065);                           // obliques
+    El([.108*s,1.085,.024],[.036,.09,.062],"ob",.065);                           // obliques
     // chest
     El([.074*s,1.345,.07],[.088,.066,.048],"ch",.04,[0,0,.14*s]);
     El([.068*s,1.4,.062],[.075,.034,.034],"ch",.04,[0,0,-.06*s]);
@@ -1983,9 +1992,9 @@ function sculpt(){
   }
   /* ---------- arms ---------- */
   for(const s of [1,-1]){
-    El([.194*s,1.405,-.002],[.058,.077,.062],"sh",.045,[0,0,-.2*s]);
-    El([.176*s,1.405,.048],[.04,.07,.034],"sh",.035);El([.176*s,1.405,-.05],[.04,.068,.034],"sh",.035);
-    Cp([.202*s,1.42,0],[.222*s,1.3,.004],.046,.02,"sh",.04);
+    El([.194*s,1.405,-.002],[.058,.077,.062],"sd",.045,[0,0,-.2*s]);             // side delt
+    El([.176*s,1.405,.048],[.04,.07,.034],"fd",.035);El([.176*s,1.405,-.05],[.04,.068,.034],"rd",.035); // front and rear delts
+    Cp([.202*s,1.42,0],[.222*s,1.3,.004],.046,.02,"sd",.04);
     Cp([.196*s,1.4,-.002],[.234*s,1.12,-.01],.036,.031,"",.04);              // humerus core
     El([.214*s,1.245,.026],[.036,.088,.04],"bi",.035,[0,0,-.11*s]);
     El([.212*s,1.27,-.034],[.039,.1,.041],"tr",.035,[0,0,-.11*s]);
@@ -2095,8 +2104,8 @@ function meshAsync(){
   });
 }
 const FVS="attribute vec3 hcol;attribute float sel;varying vec3 vC;varying vec3 vN;varying vec3 vV;varying float vS;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);vC=hcol;vS=sel;gl_Position=projectionMatrix*mv;}";
-const FFS="uniform float hasSel;uniform float pulse;varying vec3 vC;varying vec3 vN;varying vec3 vV;varying float vS;void main(){vec3 n=normalize(vN);float f=pow(1.-abs(dot(n,normalize(vV))),2.);float l=max(dot(n,normalize(vec3(.35,.55,.75))),0.);float k=mix(1.,mix(.3,1.45+pulse,vS),hasSel);gl_FragColor=vec4(vC*(.03+.4*l*l+f*.75)*k,1.);}";
-const WFS="uniform float hasSel;uniform float pulse;varying vec3 vC;varying vec3 vN;varying vec3 vV;varying float vS;void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),1.5);float k=mix(1.,mix(.3,1.45+pulse,vS),hasSel);gl_FragColor=vec4(vC*(.13+.55*f)*k,1.);}";
+const FFS="uniform float hasSel;uniform float pulse;uniform float rec;varying vec3 vC;varying vec3 vN;varying vec3 vV;varying float vS;void main(){vec3 n=normalize(vN);float f=pow(1.-abs(dot(n,normalize(vV))),2.);float l=max(dot(n,normalize(vec3(.35,.55,.75))),0.);float k=mix(1.,mix(.3,1.45+pulse,vS),hasSel);gl_FragColor=vec4(vC*mix(.03+.4*l*l+f*.75,.2+.62*l*l+f*.18,rec)*k,1.);}";
+const WFS="uniform float hasSel;uniform float pulse;uniform float rec;varying vec3 vC;varying vec3 vN;varying vec3 vV;varying float vS;void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),1.5);float k=mix(1.,mix(.3,1.45+pulse,vS),hasSel);gl_FragColor=vec4(vC*mix(.13+.55*f,.03+.12*f,rec)*k,1.);}";
 function buildHolo(B){
   const T=THREE,cv=holo.querySelector("canvas");
   const rd=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});rd.setPixelRatio(Math.min(matchMedia("(pointer: coarse)").matches?1.5:2,devicePixelRatio||1));rd.setClearColor(0,0);
@@ -2104,7 +2113,7 @@ function buildHolo(B){
   const pos=new T.BufferAttribute(B.P,3),nor=new T.BufferAttribute(B.N,3),col=new T.BufferAttribute(new Float32Array(B.nv*3),3),sel=new T.BufferAttribute(new Float32Array(B.nv),1);
   const geo=new T.BufferGeometry();geo.setAttribute("position",pos);geo.setAttribute("normal",nor);geo.setAttribute("hcol",col);geo.setAttribute("sel",sel);geo.setIndex(new T.BufferAttribute(B.tri,1));
   const lgeo=new T.BufferGeometry();lgeo.setAttribute("position",pos);lgeo.setAttribute("normal",nor);lgeo.setAttribute("hcol",col);lgeo.setAttribute("sel",sel);lgeo.setIndex(new T.BufferAttribute(B.lines,1));
-  const U={hasSel:{value:0},pulse:{value:0}},glow=fs=>new T.ShaderMaterial({uniforms:U,vertexShader:FVS,fragmentShader:fs,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
+  const U={hasSel:{value:0},pulse:{value:0},rec:{value:1}},glow=fs=>new T.ShaderMaterial({uniforms:U,vertexShader:FVS,fragmentShader:fs,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
   const depth=new T.Mesh(geo,new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));depth.renderOrder=0;
   const fill=new T.Mesh(geo,glow(FFS));fill.renderOrder=1;const wire=new T.LineSegments(lgeo,glow(WFS));wire.renderOrder=2;
   grp.add(depth,fill,wire);
@@ -2117,7 +2126,7 @@ function buildHolo(B){
   const size=()=>{const w=holo.clientWidth,h=holo.clientHeight;if(!w||!h)return;rd.setSize(w,h,false);cam.aspect=w/h;const fit=Math.max(1,.58/cam.aspect);cam.position.set(0,1.0,3.85*fit);cam.lookAt(0,.88,0);cam.updateProjectionMatrix();if(!G.raf)rd.render(sc,cam)};
   G.size=size;new ResizeObserver(size).observe(holo);size();
   G.vis=true;if(window.IntersectionObserver)new IntersectionObserver(es=>{G.vis=es[es.length-1].isIntersecting;if(G.vis)kick()}).observe(holo);
-  cv.addEventListener("pointerdown",e=>{G.drag={x:e.clientX,r:grp.rotation.y,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+  cv.addEventListener("pointerdown",e=>{G.snap=null;G.drag={x:e.clientX,r:grp.rotation.y,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(x){}});
   cv.addEventListener("pointermove",e=>{const d=G.drag;if(!d)return;const dx=e.clientX-d.x;if(Math.abs(dx)>5)d.moved=true;if(d.moved){grp.rotation.y=d.r+dx*.012;G.lastUser=performance.now();kick()}});
   cv.addEventListener("pointerup",e=>{const d=G.drag;G.drag=null;G.lastUser=performance.now();if(d&&!d.moved)pick(e)});
   cv.addEventListener("pointercancel",()=>{G.drag=null});
@@ -2133,16 +2142,31 @@ function pick(e){
 function frame(t){
   G.raf=0;if(!holo.isConnected||document.hidden||!G.vis)return;
   const dt=Math.min(.05,(t-G.last)/1000||0);G.last=t;
-  if(!G.drag&&!REDUCED&&t-G.lastUser>3500)G.grp.rotation.y+=dt*.28;
+  if(G.snap){const k=Math.min(1,(t-G.snap.t0)/650),e=1-(1-k)**3;G.grp.rotation.y=G.snap.from+(G.snap.to-G.snap.from)*e;if(k>=1)G.snap=null}
+  else if(!G.drag&&!REDUCED&&t-G.lastUser>3500)G.grp.rotation.y+=dt*.28;
   if(!REDUCED)G.plat.rotation.y-=dt*.12;
   G.U.hasSel.value=selM||holoEx?1:0;G.U.pulse.value=REDUCED?0:.3*Math.sin(t/220);
   G.rd.render(G.sc,G.cam);G.raf=requestAnimationFrame(frame);
 }
+// Front and Back turn the body to face the camera or away, by the shorter way round, then hold still for 10 seconds.
+function hSnap(back){if(!G)return;const base=back?Math.PI:0,r=G.grp.rotation.y,to=base+Math.round((r-base)/(2*Math.PI))*2*Math.PI;G.lastUser=performance.now()+6500;
+  if(REDUCED){G.snap=null;G.grp.rotation.y=to;G.rd.render(G.sc,G.cam);return}G.snap={from:r,to,t0:performance.now()};kick()}
 function kick(){if(G&&!G.raf&&G.vis&&holo.isConnected&&!document.hidden){G.last=performance.now();G.raf=requestAnimationFrame(frame)}}
+const hrsTxt=(lo,hi)=>hi<1?"under 1 hr":Math.round(hi)-Math.round(lo)<6?`about ${Math.max(1,Math.round(hi))} hrs`:`about ${Math.max(1,Math.round(lo))} to ${Math.round(hi)} hrs`;
+// What can I train hard today: one line per status, then a note if today's lifting day leans on cooked muscles.
+function recHead(L){
+  const lines=[0,1,2].map(st=>{const ms=MK.filter(m=>L[m].st===st).sort((a,b)=>L[b].hrs-L[a].hrs);if(!ms.length)return"";const h=ms.map(m=>L[m].hrs);
+    return `<p class="rline" style="--c:${MST[st][1]}"><i></i><span><b>${MST[st][0]}:</b> ${ms.map(m=>MUS[m].toLowerCase()).join(", ")}${st?` (${hrsTxt(Math.min(...h),Math.max(...h))})`:""}</span></p>`}).join("");
+  const day=P.week[new Date().getDay()];let warn="";
+  if(SPLITS[day]&&!doneSets(W[wkey(today(),day)]||{ex:{}}).length){const wt={};let all=0;for(const x of plan(day))for(const [m,v] of Object.entries(EXMUS[x.e.id]||{})){wt[m]=(wt[m]||0)+v*x.sets;all+=v*x.sets}
+    const hot=MK.filter(m=>L[m].st===2).reduce((n,m)=>n+(wt[m]||0),0);
+    if(all&&hot/all>=.4){const nm=SPLITS[day][0];warn=`<p class="rwarn">${nm} ${/s$/.test(nm)?"are":"is"} still recovering. Consider going light or swapping days.</p>`}}
+  return `<div class="rhead" id="rhead">${lines}${warn}</div>`;
+}
 function mcardHTML(m,L){
   const o=L[m],p=Math.round(o.t);
   return `<div class="row between" style="flex-wrap:nowrap"><span class="mname"><i></i>${esc(MUS[m])}</span><button class="x" id="mclose" data-act="mclose" aria-label="Close muscle details">×</button></div>
-  <div class="big2 num">${p}%</div><div class="small mute num">Current load · Lifting ${r0(o.gym)}% · Cardio ${r0(o.car)}%</div>
+  <div class="big2">${MST[o.st][0]}</div><div class="small num">${o.st?`About ${o.hrs<1?"1":Math.round(o.hrs)} hrs until fresh`:"Ready for hard training"}</div><div class="small mute num">${p}% load · Lifting ${r0(o.gym)}% · Cardio ${r0(o.car)}%</div>
   ${o.src.length?o.src.slice(0,4).map(s=>`<div class="msrc"><span class="num mute">${sd(s.d)}</span><span><b>${esc(s.label)}</b><br><span class="mute">${esc(s.detail)}</span></span><b class="num" style="color:${heatCss(s.v*1.6)}">+${r0(s.v)}%</b></div>`).join(""):`<p class="small mute">Nothing has worked this muscle in the last 10 days.</p>`}
   <p class="small mute">${p>=55?"Heavily loaded. Give it a day or two before training it hard again.":p>=25?"Partly recovered. Fine for lighter work.":"Fresh and ready for hard training."}</p>`;
 }
@@ -2150,16 +2174,18 @@ function updateHolo(){
   const L=muscleLoads(),card=holo.querySelector("#mcard"),xw=holoEx?EXMUS[holoEx]||{}:null;
   if(G){
     // Normally colored by muscle load. In form tips, colored by how much the lift works each muscle.
-    const pal=MK.map(m=>xw?(xw[m]?heat(20+xw[m]*55).map(c=>c/255):[.16,.42,.6]):heat(L[m].t).map(c=>c/255));pal.push([.2,.55,.75]);
+    // Recovery view: green, yellow or red by status, on a dim neutral body.
+    const pal=MK.map(m=>xw?(xw[m]?heat(20+xw[m]*55).map(c=>c/255):[.16,.42,.6]):MST[L[m].st][2].map(c=>c/255));pal.push(xw?[.2,.55,.75]:[.1,.12,.16]);G.U.rec.value=xw?0:1;
     const c=G.col.array,s=G.sel.array,si=selM?MK.indexOf(selM):-1,xs=xw?MK.map(m=>xw[m]||0):null;
     for(let q=0;q<G.nv;q++){let r=0,g=0,b=0,e=0;for(let t=0;t<NW;t++){const w=G.Wt[q*NW+t];if(w){r+=w*pal[t][0];g+=w*pal[t][1];b+=w*pal[t][2];if(xs&&t<NT)e+=w*xs[t]}}c[q*3]=r;c[q*3+1]=g;c[q*3+2]=b;s[q]=xs?Math.min(1,e):si>=0?G.Wt[q*NW+si]:0}
     G.col.needsUpdate=true;G.sel.needsUpdate=true;
     if(G.exFor!==holoEx){G.exFor=holoEx;if(xw){const top=Object.entries(xw).sort((a,b)=>b[1]-a[1])[0];G.grp.rotation.y=top&&BACKM.includes(top[0])?Math.PI+.35:-.35;G.lastUser=performance.now()}}
   }
   const cv=holo.querySelector("canvas"),hint=holo.querySelector("#holoHint");
-  cv.setAttribute("aria-label",holoEx?`3D body showing the muscles ${EXM[holoEx]?.name.toLowerCase()||"this lift"} works. The list beside it has the same details.`:"3D body colored by muscle load. The muscle list below has the same details.");
+  cv.setAttribute("aria-label",holoEx?`3D body showing the muscles ${EXM[holoEx]?.name.toLowerCase()||"this lift"} works. The list beside it has the same details.`:"3D body colored by recovery: green is fresh, yellow is recovering, red is cooked. The muscle list below has the same details.");
+  const hv=holo.querySelector("#hview");if(hv)hv.hidden=!!holoEx||holoState!=="ok";
   if(holoState==="ok")hint.textContent=holoEx?"Drag to spin":"Drag to spin · Tap a muscle";
-  if(selM&&!holoEx){card.style.setProperty("--mc",heatCss(L[selM].t));card.innerHTML=mcardHTML(selM,L);card.hidden=false}else{card.hidden=true;card.innerHTML=""}
+  if(selM&&!holoEx){card.style.setProperty("--mc",MST[L[selM].st][1]);card.innerHTML=mcardHTML(selM,L);card.hidden=false}else{card.hidden=true;card.innerHTML=""}
   document.querySelectorAll(".mlist button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===selM)));
   if(G&&!G.raf)G.rd.render(G.sc,G.cam);kick();
 }
@@ -2306,10 +2332,10 @@ function vHome(){
     <div class="tcard" style="--mc:var(--green)"><div class="top"><span class="chip" style="--mc:var(--green)">${ic("food")}</span><div><span class="pill">Calories</span><h2 class="num">${r0(Math.abs(left))} ${left<0?"over":"left"}</h2><p class="mute num">${r0(t.k)} of ${r0(T.kcal)} eaten. ${r0(t.p)} of ${T.p} g protein.</p>${bar(t.k,T.kcal)}</div></div><a class="btn" href="#food">Log food</a></div></div></section>
   <section><div class="lab">This week</div><div class="week">${[0,1,2,3,4,5,6].map(i=>{const d=shift(mon,i),k=hits[d]||P.week[(i+1)%7],sp=SPLITS[k];return `<div class="${d===today()?"now ":""}${hits[d]?"hit":""}" style="--mc:${sp?col(k):"var(--line)"}" title="${sp?sp[0]:"Rest"}${hits[d]?", done":""}"><span>${DAYN[(i+1)%7].slice(0,3)}</span><i>${hits[d]?ic("check"):""}</i><span style="font-size:10.5px">${sp?(k==="shoulders"?"Shldr":sp[0]):"Rest"}</span></div>`}).join("")}</div></section>
   <div class="dash">
-    <section class="card full" style="--mc:var(--cyan)"><div class="chead"><div class="lab">Muscle load</div><span class="small mute">Last 10 days. Fades as you recover.</span></div>
-      <div id="holoHost"></div>
-      <div class="legend"><span>Fresh</span><i></i><span>Loaded</span></div>
-      <div class="mlist" role="group" aria-label="Muscles by load">${ms.map(m=>`<button id="ml-${m}" data-act="muscle" data-m="${m}" style="--c:${heatCss(L[m].t)}" aria-pressed="${m===selM}"><i></i>${MUS[m]} <span>${Math.round(L[m].t)}%</span></button>`).join("")}</div></section>
+    <section class="card full" style="--mc:var(--cyan)"><div class="chead"><div class="lab">What to train hard today</div><span class="small mute">Muscle recovery from the last 10 days.</span></div>
+      ${recHead(L)}<div id="holoHost"></div>
+      <div class="legend3">${MST.map(([n,c])=>`<span style="--c:${c}"><i></i>${n}</span>`).join("")}</div>
+      <div class="mlist" role="group" aria-label="Muscles by recovery">${ms.map(m=>`<button id="ml-${m}" data-act="muscle" data-m="${m}" style="--c:${MST[L[m].st][1]}" aria-pressed="${m===selM}"><i></i><span class="st">${MST[L[m].st][0]}</span>${MUS[m]}</button>`).join("")}</div></section>
     <section class="card full" style="--mc:var(--blue)"><div class="chead"><div class="lab">Training load · 6 weeks</div></div>
       <div class="kpis num"><div><b style="color:var(--blue)">${r1(cur.ctl)}</b><small>Fitness</small></div><div><b style="color:var(--red)">${r1(cur.atl)}</b><small>Fatigue</small></div><div><b style="color:${young?"var(--mute)":form>=-5?"var(--green)":form>=-20?"var(--yellow)":"var(--red)"}">${form>0?"+":""}${r1(form)}</b><small>Form</small></div></div>
       ${anyLoad?vLine(full,170,ls.map(x=>x.d),[{v:ls.map(x=>r1(x.ctl)),c:"var(--blue)",area:true,name:"Fitness",fmt:v=>v},{v:ls.map(x=>r1(x.atl)),c:"var(--red)",name:"Fatigue",fmt:v=>v}],{lo:0,label:"Fitness and fatigue over 6 weeks"})+`<div class="keys"><span style="--c:var(--blue)">Fitness, 6-week average</span><span style="--c:var(--red)">Fatigue, 1-week average</span></div>`:`<p class="mute">Log a workout or a cardio session to start this chart.</p>`}
@@ -2642,6 +2668,7 @@ M.addEventListener("click",async e=>{
     case"gout":gOut();break;
     case"resetsw":{const old={s:P.swaps,a:P.adds};P.swaps={};P.adds={};swapOpen=null;save("profile");render();toast("Workouts reset to the plan",()=>{P.swaps=old.s;P.adds=old.a;save("profile")});break}
     case"muscle":selectMuscle(d.m);break;
+    case"hview":hSnap(d.v==="1");break;
     case"mclose":selectMuscle(null);break;
     case"gocardio":if(tab==="train")document.getElementById("cardio")?.scrollIntoView({behavior:REDUCED?"auto":"smooth"});else{jump="cardio";location.hash="train"}break;
     case"rmcardio":{const day=d.d,rec=R[day];if(!rec)break;const old=rec.items,it=old.find(x=>x.id===d.id),at=old.indexOf(it);if(!it)break;rec.items=old.filter(x=>x!==it);save("c-"+day);render();toast(`Removed ${CT[it.type]?.[0].toLowerCase()||"cardio"}`,()=>{R[day].items.splice(at,0,it);save("c-"+day)});break}
