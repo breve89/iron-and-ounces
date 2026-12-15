@@ -75,6 +75,7 @@ label{display:grid;gap:4px;font-size:13.5px;font-weight:500;color:var(--mute);mi
 .set{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) 84px;gap:8px;align-items:center}
 .set .ok{padding:8px 4px}.set.done .ok{background:var(--good);border-color:var(--good);color:#06210f}
 .sethead{font-size:13px;color:var(--mute)}
+.fwhy{margin:2px 0 0;line-height:1.4}.pcalc{display:grid;gap:8px}.pcalc input{max-width:160px}
 .load{display:flex;align-items:center;gap:3px;min-height:38px;flex-wrap:wrap}.load:empty{display:none}
 .load i{width:9px;border-radius:2px;background:var(--c);border:1px solid var(--line)}.load b{width:34px;height:5px;background:var(--steel)}.load span{margin-left:8px}
 .big{font:800 58px/.95 var(--display);letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -1397,7 +1398,9 @@ function fLiftHTML(day,pl,x,i,log){
       else if(z.w!==""&&z.w!=null||z.r!==""&&z.r!=null){w0=z.w!==""&&z.w!=null?z.w:tp?s.tw:s.w;r0_=z.r!==""&&z.r!=null?z.r:tp?x.top:s.r}
       else{const last=tp?null:[...sets].reverse().find(q=>q&&q.done&&!q.top);w0=last?last.w:tp?s.tw:s.w;r0_=last?last.r:tp?x.top:s.r}
       fd={key,w:w0===""||w0==null?"":wShow(w0),r:r0_===""||r0_==null?"":+r0_}}
-    cur=`<div class="fset" id="fset"><div class="row between"><b>${ed>=0?"Edit ":""}${tp?"Top set":`Set ${j+1} of ${n}`}</b>${pi?`<span class="pill">Superset</span>`:""}</div>
+    // Why this weight, in one line above the field: the top set's own reason, or the back-off reason for the other sets.
+    const why=ed>=0?"":tp?String(s.text||"").split(/(?<=\. )Last time \(/)[0]:x.top&&!x.deload&&!x.lite?(suggestBack(x,today()).text||(s.w?"About 6% under today's top set.":"")):s.text;
+    cur=`<div class="fset" id="fset"><div class="row between"><b>${ed>=0?"Edit ":""}${tp?"Top set":`Set ${j+1} of ${n}`}</b>${pi?`<span class="pill">Superset</span>`:""}</div>${why?`<p class="small mute fwhy" id="fwhy">${esc(why.trim())}</p>`:""}
     <div class="fctl"><label class="lab" for="fw">${wLabel(x.e)}</label><div class="fstep"><button id="fw-minus" data-act="fstep" data-f="w" data-v="-1" aria-label="Less weight">−</button><input id="fw" type="number" inputmode="decimal" min="0" step="any" placeholder="${x.e.eq==="w"?"0":wU()}" value="${esc(fd.w)}"><button id="fw-plus" data-act="fstep" data-f="w" data-v="1" aria-label="More weight">+</button></div></div>
     ${pl8?`<div class="load" id="fload">${loadHTML(fd.w===""?barLb():wIn(+fd.w))}</div>`:""}
     <div class="fctl"><label class="lab" for="fr">Reps</label><div class="fstep"><button id="fr-minus" data-act="fstep" data-f="r" data-v="-1" aria-label="One rep fewer">−</button><input id="fr" type="number" inputmode="numeric" min="0" placeholder="${tp?x.top:s.r}" value="${esc(fd.r)}"><button id="fr-plus" data-act="fstep" data-f="r" data-v="1" aria-label="One rep more">+</button></div></div>
@@ -1407,15 +1410,15 @@ function fLiftHTML(day,pl,x,i,log){
   const list=sets.map((z,q)=>z&&z.done?`<button class="item${q===ed?" on":""}" id="fs-${x.e.id}-${q}" data-act="fsedit" data-ex="${x.e.id}" data-j="${q}" aria-pressed="${q===ed}"><b class="num">${z.top?"Top":"Set "+(q+1)}</b><span class="num">${setTxt(z)}${z.rir!=null?` · ${z.rir>=4?"4+":z.rir} left`:""}</span><span class="small mute">${q===ed?"Editing":"Edit"}</span></button>`:"").join("");
   // The set card comes right after the lift's name, so Log set is on screen without scrolling, even on a small phone.
   // Tips, swap, the note button, the coaching text and warm-ups sit in one Details box below.
-  const nt=P.notes?.[x.e.id]||"",nEd=noteEd===x.e.id,dOpen=tOpen||!!sOpen||nEd;
+  const nt=P.notes?.[x.e.id]||"",nEd=noteEd===x.e.id,cOpen=liftOpen===x.e.id,hasPts=liftHist(x.e.id).pts.length>0,dOpen=tOpen||!!sOpen||nEd||cOpen;
   return `<div class="fhead"><h1>${esc(x.e.name)}</h1>
   <p class="num small">${x.top?`1 top set of ${x.top}, then ${x.sets-1} sets of ${x.lo}–${x.hi}`:`${x.sets} sets of ${x.lo===x.hi?x.lo:x.lo+"–"+x.hi} reps`}, ${x.pair?`superset with ${esc(x.pair.toLowerCase())}`:`rest ${x.rest} sec`}</p>
   ${nt&&!nEd?`<p class="small mute fnote" id="note-${x.e.id}">${esc(nt)}</p>`:""}</div>
   ${cur}${list?`<div class="flist" aria-label="Logged sets">${list}</div>`:""}
-  <details class="wu fdet" id="fdet-${x.e.id}"${dOpen?" open":""}><summary>Details<small class="mute">Tips, swap, note${wu?", warm-ups":""}</small></summary><div class="fdetb">
-  <div class="row"><button class="text" id="tip-${x.slot}" data-act="tips" data-day="${day}" data-slot="${x.slot}" data-ex="${x.e.id}" aria-expanded="${tOpen}">${tOpen?"Hide tips":"Form tips"}</button><button class="text" id="swap-${x.slot}" data-act="swap" data-day="${day}" data-slot="${x.slot}" aria-expanded="${!!sOpen}">${sOpen?"Close":"Swap lift"}</button>${nEd?"":`<button class="text" id="noteb-${x.e.id}" data-act="noteedit" data-ex="${x.e.id}">${nt?"Edit note":"Add note"}</button>`}</div>
-  ${nEd?noteHTML(x.e):""}${sOpen?altsHTML(day,x,pl):""}${tOpen?tipsHTML(x.e):""}
-  <p class="small mute">${x.e.cue?esc(x.e.cue)+". ":""}${esc(s.text)}</p>${wu}</div></details>`;
+  <details class="wu fdet" id="fdet-${x.e.id}"${dOpen?" open":""}><summary>Details<small class="mute">Tips, swap, note${hasPts?", chart":""}${wu?", warm-ups":""}</small></summary><div class="fdetb">
+  <div class="row"><button class="text" id="tip-${x.slot}" data-act="tips" data-day="${day}" data-slot="${x.slot}" data-ex="${x.e.id}" aria-expanded="${tOpen}">${tOpen?"Hide tips":"Form tips"}</button><button class="text" id="swap-${x.slot}" data-act="swap" data-day="${day}" data-slot="${x.slot}" aria-expanded="${!!sOpen}">${sOpen?"Close":"Swap lift"}</button>${nEd?"":`<button class="text" id="noteb-${x.e.id}" data-act="noteedit" data-ex="${x.e.id}">${nt?"Edit note":"Add note"}</button>`}${hasPts&&!cOpen?`<button class="text" id="fchart-${x.e.id}" data-act="liftchart" data-id="${x.e.id}">Progress chart</button>`:""}</div>
+  ${nEd?noteHTML(x.e):""}${sOpen?altsHTML(day,x,pl):""}${tOpen?tipsHTML(x.e):""}${cOpen?vLiftPanel(x.e.id):""}
+  ${x.e.cue?`<p class="small mute">${esc(x.e.cue)}.</p>`:""}${wu}</div></details>`;
 }
 function bar(v,t,c){return `<div class="meter"><i style="width:${Math.min(100,t?v/t*100:0)}%${c?";background:"+c:""}"></i></div>`}
 /* ---------- meal groups and editing logged food ---------- */
@@ -1543,7 +1546,7 @@ function vDraft(){
   vMealSel()+`<div class="row" style="padding-block:14px"><button class="primary" id="logit" data-act="logfood" ${ok.length?"":"disabled"}>Log ${ok.length} ${ok.length===1?"food":"foods"}, <span id="dsum">${r0(sum)}</span> calories</button></div>`;
 }
 /* ---------- strength chart per lift ---------- */
-let liftOpen=null;
+let liftOpen=null,pcw="";
 // Best set per day for one lift, deloads and light days left out. Bodyweight lifts never done with added weight track reps instead.
 function liftHist(id){
   const e=EXM[id],ws=Object.values(W).filter(w=>!w.deload&&!w.lite),by={};
@@ -1648,9 +1651,13 @@ function vGoals(){
   ${fbOn()&&fbMode?vAccount():""}<section id="backup"><h2>Move or back up your data</h2><p class="mute">Copy your code here, then paste it into the app on another phone or browser. The code holds your stats, maxes, workouts, cardio, check-ins and food, so keep it private.</p>
   <div class="row"><button class="primary" id="bkcopy" data-act="bkcopy">Copy my code</button>${window.claude?"":`<button id="bkfile" data-act="bkfile">Save a backup file</button>`}</div>
   <label>Paste a code to load it<textarea id="bkin" placeholder="Paste your code here" spellcheck="false"></textarea></label><div class="row"><button id="bkload" data-act="bkload">Load this code</button><label class="btnfile">Load a backup file<input type="file" id="bkpick" accept=".txt,text/plain"></label></div><p class="small mute">Loading replaces anything already saved here for the same days. You can undo it right after.</p></section>
+  <section id="csv"><h2>Export to a spreadsheet</h2><p class="mute">${window.claude?"Copy":"Download"} your log as CSV to open in Excel, Numbers or Google Sheets. Weights are in ${isKg()?"kilograms":"pounds"}.</p>
+  <div class="row">${[["sets","Lifting sets"],["food","Food log"],["weight","Body weight"]].map(([k,l])=>`<button id="csv-${k}" data-act="csv" data-v="${k}">${l}</button>`).join("")}</div></section>
   ${Object.values(P.swaps).some(o=>Object.keys(o||{}).length)||Object.values(P.adds||{}).some(a=>a?.length)?`<div><button id="resetsw" data-act="resetsw">Undo all lift swaps and added lifts</button></div>`:""}`;
   return `<h1>You</h1>
   ${(c=>c?`<section>${c}</section>`:"")(adjCard("goals"))}
+  <section id="plates" class="pcalc"><h2>Plate calculator</h2><label for="pcw">Total weight on the bar (${wU()})</label><input id="pcw" type="number" inputmode="decimal" min="0" step="any" placeholder="${wShow(barLb()+(isKg()?40/KG:90))}" value="${esc(pcw)}">
+  <div class="load" id="pcload">${pcw===""?"":loadHTML(wIn(+pcw))||`<span class="small mute">Less than the ${BARS[barKey()][1]} bar.</span>`}</div><p class="small mute">Plates per side on a ${BARS[barKey()][1]} bar. Change the bar under Training.</p></section>
   ${sec("train","Training",tState,train)}${sec("body","Body and food",bState,bodyfood)}${sec("app","App",aState,app)}`;
 }
 /* ---------- weekly check-in ---------- */
@@ -2939,6 +2946,10 @@ M.addEventListener("click",async e=>{
     case"ask":await ask(+d.i);break;
     case"bw":{const v=wIn(+document.getElementById("bw").value);if(!(v>=50-1e-6&&v<=900+1e-6)){toast(`Enter a weight between ${Math.ceil(wv(50))} and ${Math.floor(wv(900))} ${wU()}.`);break}dayRec(today()).weight=v;P.weight=v;save("d-"+today());save("profile");render();toast("Weight saved");break}
     case"bkcopy":{P.lastBackup=today();save("profile");const c=exportCode(),box=document.getElementById("bkin");try{await navigator.clipboard.writeText(c);toast("Code copied")}catch(x){box.value=c;box.focus();box.select();toast("Copy the selected code")}break}
+    case"csv":{const rows=csvData(d.v);if(rows.length<2){toast(d.v==="sets"?"No sets logged yet.":d.v==="food"?"No food logged yet.":"No weigh-ins saved yet.");break}
+      const txt=csvOf(rows),n=rows.length-1,what=`${n} ${d.v==="sets"?"set":d.v==="food"?"food":"weigh-in"}${n===1?"":"s"}`;
+      if(window.claude){try{await navigator.clipboard.writeText(txt);toast(`Copied ${what}. Paste into a spreadsheet.`)}catch(x){toast("Copying was blocked here. Use the app link to download.")}break}
+      const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+txt],{type:"text/csv;charset=utf-8"}));a.download=`iron-and-ounces-${d.v}-${today()}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(`Saved ${what} to your downloads.`);break}
     case"bkfile":{P.lastBackup=today();save("profile");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([exportCode()],{type:"text/plain"}));a.download=`iron-and-ounces-backup-${today()}.txt`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Backup file saved. Keep it somewhere safe, like Files or iCloud Drive.");break}
     case"bkload":{const r=importCode(document.getElementById("bkin").value);if(!r){toast("That code isn't complete. Copy it again and paste all of it.");break}document.getElementById("bkin").value="";render();toast("Your data is loaded",r);break}
     case"setup":{
@@ -2961,6 +2972,7 @@ M.addEventListener("input",e=>{
   const t=e.target,d=t.dataset;if(!ready)return;
   if(t.id==="hpaste"&&!t.dataset.done){const v=t.value;if(v.trim().length>=6&&/:/.test(v)){t.value="";t.blur();pasteHealth(v)}return}
   if(t.id==="fe-amt"){feSum();return}
+  if(t.id==="pcw"){pcw=t.value;const l=document.getElementById("pcload");if(l)l.innerHTML=pcw===""?"":loadHTML(wIn(+pcw))||`<span class="small mute">Less than the ${BARS[barKey()][1]} bar.</span>`;return}
   if(t.id==="note-in"){noteDraft=t.value;const c=document.getElementById("note-n");if(c)c.textContent=t.value.length+" / 200";return}
   if((t.id==="fw"||t.id==="fr")&&fd){fd[t.id==="fw"?"w":"r"]=t.value===""?"":Math.max(0,+t.value);if(t.id==="fw")fLoad();return}
   if(t.id==="entry"){entry=t.value;draft=reparse(entry);document.getElementById("draft").innerHTML=vDraft();return}
@@ -3005,6 +3017,18 @@ M.addEventListener("submit",e=>{
 });
 const clone=o=>JSON.parse(JSON.stringify(o));
 function exportCode(){return "IO1:"+JSON.stringify({P,D,W,C,H,R,M:MEALS})}
+/* ---------- CSV export: one file per kind, in the shown unit, oldest first ---------- */
+const csvCell=v=>{v=v==null?"":String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const csvOf=rows=>rows.map(r=>r.map(csvCell).join(",")).join("\r\n")+"\r\n";
+function csvData(kind){const u=wU(),out=[];
+  if(kind==="sets"){out.push(["Date","Day","Lift","Set","Top set",`Weight (${u})`,"Reps","Reps left","Est. 1-rep max ("+u+")","Week type"]);
+    for(const k of Object.keys(W).sort((a,b)=>W[a].date<W[b].date?-1:W[a].date>W[b].date?1:0)){const w=W[k];
+      for(const [id,ss] of Object.entries(w.ex||{}))(ss||[]).forEach((z,j)=>{if(!z||!z.done)return;const e1=+z.w>0&&+z.r>0?r0(wv(oneRM(+z.w,+z.r))):"";
+        out.push([w.date,SPLITS[w.day]?.[0]||w.day||"",EXM[id]?.name||id,j+1,z.top?"yes":"",+z.w>0?wShow(z.w):"",z.r??"",z.rir==null?"":z.rir,e1,w.deload?"deload":w.lite?"light":""])})}}
+  else if(kind==="food"){out.push(["Date","Meal","Food","Amount","Unit","Calories","Protein (g)","Carbs (g)","Fat (g)"]);
+    for(const d of Object.keys(D).sort())for(const f of D[d].foods||[])out.push([d,f.meal||"",f.name,f.amt,UNAME[f.unit]||f.unit,r0(f.k),r1(f.p),r1(f.c),r1(f.f)])}
+  else{out.push(["Date",`Body weight (${u})`]);for(const d of Object.keys(D).sort())if(+D[d].weight>0)out.push([d,wShow(D[d].weight)])}
+  return out}
 // Accept only well-formed values: pasted text can come from anywhere.
 function importCode(text){
   let o;try{const s=String(text).trim();if(!s.startsWith("IO1:")||s.length>3e6)return null;o=JSON.parse(s.slice(4))}catch(e){return null}
