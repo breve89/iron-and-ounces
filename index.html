@@ -229,6 +229,9 @@ button.flog{min-height:56px;width:100%;font-size:18px}
 .focusm .float{bottom:calc(12px + env(safe-area-inset-bottom,0px))}.focusm:has(.fset input:focus) #timer{display:none}.focusm #timer{width:min(100%,560px);justify-content:space-between;border-radius:16px;padding:10px 14px}
 .focusm #timer #rt{font-size:30px}.focusm #timer .rt small{font-size:14px;max-width:56vw}.focusm #timer button{min-width:54px;min-height:54px;font-size:17px}
 @media(min-width:720px){header .wrap{padding-block:12px}.tabs{position:static;display:flex;gap:6px;background:none;border:0;padding:0}.tabs a{display:block;min-height:0;padding:11px 14px;border-radius:8px;background:#0003;color:#fff;font-size:13px}.tabs a i,.tabs a .icn{display:none!important}.tabs a[aria-current]{background:#fff;color:var(--stripe2)}.page{padding-bottom:110px}.float{bottom:20px}.swipe{grid-auto-columns:minmax(0,1fr)}}
+.btnfile{position:relative;display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:8px 14px;font-weight:600;color:var(--ink);font-size:15px;cursor:pointer}.btnfile:hover{border-color:var(--accent)}.btnfile:focus-within{outline:3px solid var(--accent);outline-offset:2px}.btnfile input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.setup{gap:16px}.setup>.row:last-child{margin-top:6px}.setup>.row:last-child button{flex:1}.setup #maxes>h2{display:none}
+#readyd .ready{margin-top:12px}#readyd>summary span{margin-left:8px;font-weight:500;text-transform:none;letter-spacing:0}
 </style>
 <header><div class="wrap">
   <a class="brand" href="#home"><svg viewBox="0 0 38 24" aria-hidden="true"><rect x="0" y="10.5" width="38" height="3" fill="#dfe6ee"/><rect x="4" y="5" width="5" height="14" rx="1.5" fill="#f5c542"/><rect x="10" y="1" width="5" height="22" rx="1.5" fill="#ef5a5e"/><rect x="23" y="1" width="5" height="22" rx="1.5" fill="#ef5a5e"/><rect x="29" y="5" width="5" height="14" rx="1.5" fill="#f5c542"/></svg>Iron &amp; Ounces</a>
@@ -1630,8 +1633,8 @@ function vGoals(){
 `;
   const app=`  ${pushCard()}
   ${fbOn()&&fbMode?vAccount():""}<section id="backup"><h2>Move or back up your data</h2><p class="mute">Copy your code here, then paste it into the app on another phone or browser. The code holds your stats, maxes, workouts, cardio, check-ins and food, so keep it private.</p>
-  <div class="row"><button class="primary" id="bkcopy" data-act="bkcopy">Copy my code</button></div>
-  <label>Paste a code to load it<textarea id="bkin" placeholder="Paste your code here" spellcheck="false"></textarea></label><div class="row"><button id="bkload" data-act="bkload">Load this code</button></div><p class="small mute">Loading replaces anything already saved here for the same days. You can undo it right after.</p></section>
+  <div class="row"><button class="primary" id="bkcopy" data-act="bkcopy">Copy my code</button><button id="bkfile" data-act="bkfile">Save a backup file</button></div>
+  <label>Paste a code to load it<textarea id="bkin" placeholder="Paste your code here" spellcheck="false"></textarea></label><div class="row"><button id="bkload" data-act="bkload">Load this code</button><label class="btnfile">Load a backup file<input type="file" id="bkpick" accept=".txt,text/plain"></label></div><p class="small mute">Loading replaces anything already saved here for the same days. You can undo it right after.</p></section>
   ${Object.values(P.swaps).some(o=>Object.keys(o||{}).length)||Object.values(P.adds||{}).some(a=>a?.length)?`<div><button id="resetsw" data-act="resetsw">Undo all lift swaps and added lifts</button></div>`:""}`;
   return `<h1>Goals</h1>
   ${(c=>c?`<section>${c}</section>`:"")(adjCard("goals"))}
@@ -2097,7 +2100,7 @@ function loadThree(){if(window.THREE)return Promise.resolve();return threeP||(th
 async function initHolo(){
   if(G||holoState)return;holoState="loading";
   try{const [B]=await Promise.all([meshAsync(),loadThree()]);buildHolo(B);holoState="ok";holo.querySelector("#holoHint").textContent="Drag to spin · Tap a muscle";updateHolo();kick()}
-  catch(e){holoState="fail";holo.querySelector("#holoHint").textContent="The 3D body can't load here. Use the muscle list below."}
+  catch(e){holoState="fail";holo.parentElement&&(holo.parentElement.hidden=true);holo.querySelector("#holoHint").textContent="The 3D body can't load here. Use the muscle list below."}
 }
 const MK=Object.keys(MUS),NT=MK.length,NW=NT+1; // muscle tags, then one neutral slot
 let BODY=[],GROOVE=[];
@@ -2494,9 +2497,34 @@ function vGamePlan(){
   ${gp.items.map(x=>`<button class="gprow${x.done?" done":late?" late":""}" id="gp-${x.k}" data-act="${x.act}"${x.day?` data-v="${x.day}"`:""} aria-label="${esc(`${x.n}: ${x.v}. ${x.done?"Done":"Not done"}.`)}"><i>${x.done?ic("check"):""}</i><span class="gpt"><b>${x.n}</b><small>${esc(x.s)}</small></span><span class="gpv num">${esc(x.v)}</span></button>`).join("")}</section>`;
 }
 // Once there's something logged: a nudge when the last copied backup is missing or over 30 days old.
-function backupNote(){const has=[D,W,H,R].some(o=>Object.keys(o).length);if(!has||(P.lastBackup&&P.lastBackup>=shift(today(),-30)))return"";
+function backupNote(){const has=[D,W,H,R].some(o=>Object.keys(o).length);if(!has||(P.lastBackup&&P.lastBackup>=shift(today(),coll?-30:-14)))return"";
   return `<div class="notice row between" id="bknote"><span>${coll?"Back up your log. It's been a while.":"Your log is saved on this device only. Back it up so you don't lose it."}</span><a href="#goals" id="gobk" data-act="gogoals" data-sec="app" data-v="backup">Back up</a></div>`}
+/* First run: three short steps before the dashboard, so targets and weights come from the user, not example stats. */
+let setupStep=null;
+function setupWanted(){
+  if(setupStep!=null)return true;
+  if(!ready||!profOK||!synced||P.setup)return false;
+  let done=null;try{done=localStorage.getItem("ui-setup")}catch(e){}
+  if(done||[W,D,H,R].some(o=>Object.keys(o).length))return false;
+  setupStep=0;return true;
+}
+function vSetup(){
+  const n=(id,lab,v,min,max,ex="")=>`<label>${lab}<input id="p-${id}" data-p="${id}" type="number" inputmode="decimal" step="any" min="${min}" max="${max}" value="${v??""}" ${ex}></label>`,s=(id,lab,o,v)=>`<label>${lab}<select id="p-${id}" data-p="${id}">${opts(o,v)}</select></label>`;
+  const steps=[
+    ["About you","Sets your calorie and protein targets. You can change these any time in Goals.",
+      `<div class="grid">${s("sex","Sex (for calorie math)",{m:"Male",f:"Female",x:"Average of both"},P.sex)}${n("age","Age",P.age,13,100)}${n("ft","Height, feet",P.ft,3,8)}${n("inch","Height, inches",P.inch,0,11.9)}${wn(n,"weight",`Weight (${wU()})`,P.weight,60,900)}${s("activity","Activity outside of training",{1.2:"Desk job",1.375:"Light, 1–3/wk",1.5:"Moderate, 4–5/wk",1.725:"Active job"},P.activity)}</div>`],
+    ["Your training","Builds your weekly plan.",
+      `<div class="grid">${s("style","Lifting style",STYLES,P.style)}${s("goal","Main goal",GOALS,P.goal)}${s("level","Experience",{beg:"Beginner",mid:"Intermediate",adv:"Advanced"},P.level)}${s("equip","Equipment",EQUIP,P.equip)}${s("minutes","Time per workout",{30:"30 min",45:"45 min",60:"60 min",75:"75 min",90:"90 min"},P.minutes)}</div>
+      <h3 style="margin-top:6px">Your week</h3><div class="grid">${[1,2,3,4,5,6,0].map(i=>`<label>${DAYN[i]}<select id="wk-${i}" data-wk="${i}">${opts({...SPLITS,rest:"Rest"},P.week[i])}</select></label>`).join("")}</div>`],
+    ["Your lifts","Sets your starting weights. Leave any blank you don't know and the first session starts light.",vMaxes(n,s)]
+  ];
+  const i=Math.min(setupStep,steps.length-1),[t,sub,body]=steps[i],last=i===steps.length-1;
+  return `<section class="setup"><div class="row between"><span class="pill">Step ${i+1} of ${steps.length}</span><button class="text" id="setskip" data-act="setup" data-v="skip">Skip, use example stats</button></div>
+  <h1>${t}</h1><p class="mute">${sub}</p>${body}
+  <div class="row">${i?`<button id="setback" data-act="setup" data-v="back">Back</button>`:""}<button class="primary" id="setnext" data-act="setup" data-v="${last?"done":"next"}">${last?"Start training":"Next"}</button></div></section>`;
+}
 function vHome(){
+  if(setupWanted())return vSetup();
   const g=gameStats(),wd=new Date().getDay(),sched=P.week[wd],day=SPLITS[sched]?sched:null,T=targets(),t=totals(today()),left=T.kcal-t.k;
   const name=k=>SPLITS[k][0].replace(/s$/,""),col=k=>`var(--${SPLITS[k][1]})`;
   let lift;
@@ -2522,16 +2550,16 @@ function vHome(){
   const wkd=new Date().getDay(),wkG=wkd===0||wkd===1?gradeWeek(wkd===1?shift(thisMon(),-7):thisMon()):null,wkReady=wkG&&(!wkG.none||weekReview(wkG.mon).ws.length);
   return oneNote(setupNote(),wkReady&&`<div class="notice row between"><span>${wkG.none?`Your weekly check-in for ${wkd===1?"last":"this"} week is ready.`:wkd===1?`Last week: ${wkG.letter}. Final Tuesday night.`:`This week so far: ${wkG.letter}. Final Tuesday night.`}</span><button class="text" id="gowk" data-act="goweekly" data-v="${wkd===1?-1:0}">See it</button></div>`,backupNote())+`<div class="row between"><h1>Dashboard</h1><span class="pill">${new Date().toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}</span></div>
   ${vGamePlan()}
-  ${vReady()}
+  ${checkCount()||Object.keys(H[today()]||{}).length?vReady():`<details class="recd" id="readyd"><summary>Morning check-in <span class="mute small">Optional</span></summary>${vReady()}</details>`}
   <section><div class="lab">Today</div><div class="swipe" tabindex="0" role="region" aria-label="Today">${lift}
     <div class="tcard"><div class="top"><span class="chip">${ic("run")}</span><div><span class="pill">Cardio</span><h2 class="num">${r1(tw.mi)} mi this week</h2><p class="mute">${tw.runs} ${tw.runs===1?"session":"sessions"} this week.${lastC?` Last: ${esc(lastC.name.toLowerCase())} ${nice(lastC.d).toLowerCase()==="today"?"today":"on "+nice(lastC.d)}.`:" Log runs, rides and walks from your watch."}</p></div></div><button class="btn" id="hcardio" data-act="gocardio">Log cardio</button></div>
     <div class="tcard"><div class="top"><span class="chip">${ic("food")}</span><div><span class="pill">Calories</span><h2 class="num">${r0(Math.abs(left))} ${left<0?"over":"left"}</h2><p class="mute num">${r0(t.k)} of ${r0(T.kcal)} eaten. ${r0(t.p)} of ${T.p} g protein.</p>${bar(t.k,T.kcal)}</div></div><a class="btn" href="#food">Log food</a></div></div></section>
   <section><div class="lab">This week</div><div class="week">${[0,1,2,3,4,5,6].map(i=>{const d=shift(mon,i),k=hits[d]||P.week[(i+1)%7],sp=SPLITS[k];return `<div class="${d===today()?"now ":""}${hits[d]?"hit":""}" style="--mc:${sp?col(k):"var(--line)"}" title="${sp?sp[0]:"Rest"}${hits[d]?", done":""}"><span>${DAYN[(i+1)%7].slice(0,3)}</span><i>${hits[d]?ic("check"):""}</i><span style="font-size:10.5px">${sp?(k==="shoulders"?"Shldr":sp[0]):"Rest"}</span></div>`}).join("")}</div></section>
   <div class="dash">
-    <section class="card full"><div class="chead"><div class="lab">What to train hard today</div><span class="small mute">Muscle recovery from the last 10 days.</span></div>
+    ${!Object.values(W).some(w=>doneSets(w).length)?`<p class="mute full">Your muscle recovery map shows up here after your first workout.</p>`:`<section class="card full"><div class="chead"><div class="lab">What to train hard today</div><span class="small mute">Muscle recovery from the last 10 days.</span></div>
       ${recHead(L)}<div id="holoHost"></div>
       <div class="legend3">${MST.map(([n,c])=>`<span style="--c:${c}"><i></i>${n}</span>`).join("")}</div>
-      <div class="mlist" role="group" aria-label="Muscles by recovery">${ms.map(m=>`<button id="ml-${m}" data-act="muscle" data-m="${m}" style="--c:${MST[L[m].st][1]}" aria-pressed="${m===selM}"><i></i><span class="st">${MST[L[m].st][0]}</span>${MUS[m]}</button>`).join("")}</div></section>
+      <div class="mlist" role="group" aria-label="Muscles by recovery">${ms.map(m=>`<button id="ml-${m}" data-act="muscle" data-m="${m}" style="--c:${MST[L[m].st][1]}" aria-pressed="${m===selM}"><i></i><span class="st">${MST[L[m].st][0]}</span>${MUS[m]}</button>`).join("")}</div></section>`}
     <details class="full recd" id="trends"${tOpen?" open":""}><summary>Trends</summary><div class="dash">
     <section class="card full"><div class="chead"><div class="lab">Training load · 6 weeks</div></div>
       <div class="kpis num"><div><b style="color:var(--cyan)">${r1(cur.ctl)}</b><small>Fitness</small></div><div><b style="color:var(--cyan)">${r1(cur.atl)}</b><small>Fatigue</small></div><div><b style="color:${young?"var(--mute)":form>=-5?"var(--good)":form>=-20?"var(--yellow)":"var(--red)"}">${form>0?"+":""}${r1(form)}</b><small>Form</small></div></div>
@@ -2556,8 +2584,7 @@ function vHome(){
       ${vLine(half,150,dates,[{v:rh.map(x=>x.v),c:"var(--cyan)",area:true,fmt:v=>v+" bpm"}],{label:"Resting heart rate for 30 days"})||`<p class="mute">Check in with your resting heart rate to see this chart.</p>`}
       <p class="small mute">A few beats above your usual can mean poor sleep, stress or oncoming illness.</p></section>
     </div></details>`}
-  </div>
-  <div class="stats">${statTile(r0(g.points),"Total points")+statTile(ach.filter(x=>x.got).length+" / "+ach.length,"Achievements")+statTile(g.streak,"Day streak")+statTile(g.weekDays+((n=>n?" / "+n:"")(commits().lift||P.week.filter(x=>SPLITS[x]).length)),"Days this week")}</div>`;
+  </div>`;
 }
 function vCardio(){
   const items=[];for(const d in R)if(d>=shift(today(),-13))(R[d].items||[]).forEach(c=>items.push({d,c}));items.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
@@ -2690,7 +2717,7 @@ function render(){
   const sign=fbMode&&!fbUser&&!fbSkip;document.body.classList.toggle("focusm",!!focus&&!sign);document.body.dataset.tab=sign||focus?"":tab;
   m.inert=!ready;m.innerHTML=(sign?vSignIn:focus?vFocus:V[tab])();const ae=m.querySelector("#acct");if(ae)ae.textContent=fbUser.email||fbUser.displayName||"your Google account";needs=false;refreshLevel();
   if(sx&&m.querySelector(".swipe"))m.querySelector(".swipe").scrollLeft=sx;
-  const hh=m.querySelector("#holoHost");holoEx=hh&&tab==="train"&&tipOpen?tipOpen.ex:null;if(hh){hh.appendChild(holo);if(G)G.size();initHolo();updateHolo()}
+  const hh=m.querySelector("#holoHost");holoEx=hh&&tab==="train"&&tipOpen?tipOpen.ex:null;if(hh&&holoState==="fail")hh.hidden=true;else if(hh){hh.appendChild(holo);if(G)G.size();initHolo();updateHolo()}
   open.forEach(i=>{const e=document.getElementById(i);if(e)e.open=true});
   if(a&&m.querySelector("#"+CSS.escape(a)))document.getElementById(a).focus({preventScroll:true});
   document.querySelectorAll(".tabs a").forEach(x=>x.hash==="#"+tab?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));
@@ -2895,7 +2922,13 @@ M.addEventListener("click",async e=>{
     case"ask":await ask(+d.i);break;
     case"bw":{const v=wIn(+document.getElementById("bw").value);if(!(v>=50-1e-6&&v<=900+1e-6)){toast(`Enter a weight between ${Math.ceil(wv(50))} and ${Math.floor(wv(900))} ${wU()}.`);break}dayRec(today()).weight=v;P.weight=v;save("d-"+today());save("profile");render();toast("Weight saved");break}
     case"bkcopy":{P.lastBackup=today();save("profile");const c=exportCode(),box=document.getElementById("bkin");try{await navigator.clipboard.writeText(c);toast("Code copied")}catch(x){box.value=c;box.focus();box.select();toast("Copy the selected code")}break}
+    case"bkfile":{P.lastBackup=today();save("profile");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([exportCode()],{type:"text/plain"}));a.download=`iron-and-ounces-backup-${today()}.txt`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Backup file saved. Keep it somewhere safe, like Files or iCloud Drive.");break}
     case"bkload":{const r=importCode(document.getElementById("bkin").value);if(!r){toast("That code isn't complete. Copy it again and paste all of it.");break}document.getElementById("bkin").value="";render();toast("Your data is loaded",r);break}
+    case"setup":{
+      if(d.v==="next"||d.v==="back"){setupStep=Math.max(0,setupStep+(d.v==="next"?1:-1));render();scrollTo(0,0);break}
+      if(d.v==="done"&&!P.setup){P.setup=true;save("profile")}
+      setupStep=null;try{localStorage.setItem("ui-setup","1")}catch(x){}render();scrollTo(0,0);
+      if(d.v==="done")toast("You're set. Today's plan is below.");break}
     case"gsign":gSign();break;
     case"gskip":fbSkip=true;try{localStorage.setItem("ui-skip","1")}catch(x){}localMode("Saved on this device only. Sign in with Google in Goals to sync.");break;
     case"gout":gOut();break;
@@ -2920,6 +2953,7 @@ M.addEventListener("input",e=>{
 M.addEventListener("paste",e=>{if(e.target.id!=="hpaste"||!ready)return;const v=e.clipboardData?.getData("text");if(!v)return;e.preventDefault();e.target.dataset.done="1";e.target.value="";e.target.blur();pasteHealth(v)});
 M.addEventListener("change",e=>{
   const t=e.target,d=t.dataset;if(!ready)return;
+  if(t.id==="bkpick"){const f=t.files&&t.files[0];t.value="";if(!f)return;f.text().then(x=>{const r=importCode(x);if(!r){toast("That file isn't an Iron and Ounces backup.");return}render();toast("Your data is loaded",r)}).catch(()=>toast("That file couldn't be read."));return}
   if(t.id==="mealsel"){mealPick={v:t.value,base:clockMeal()};return}
   if(t.id==="fe-unit"){feSum();return}
   if(t.id==="p-askRir"){P.askRir=t.checked;if(!t.checked)rirAsk=null;save("profile");toast(t.checked?"You'll be asked after each set.":"You won't be asked after sets.");return}
@@ -3135,6 +3169,8 @@ try{const f=JSON.parse(localStorage.getItem("ui-focus")||"null");if(f&&SPLITS[f.
 document.querySelectorAll("a.lvl,a.brand").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();if(location.hash!==a.hash)location.hash=a.hash;else scrollTo(0,0)}));
 M.addEventListener("click",e=>{const a=e.target.closest("a[href^=\"#\"]");if(a&&a.dataset.act==="gogoals"){e.preventDefault();return}if(a&&a.dataset.act==="jumpto"){e.preventDefault();document.getElementById(a.dataset.v)?.scrollIntoView({behavior:REDUCED?"auto":"smooth"});return}if(a){e.preventDefault();location.hash=a.hash}});
 boot();
+// Saves the app on this device so it opens with no signal.
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 
 </body></html>
