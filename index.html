@@ -1633,7 +1633,7 @@ function vGoals(){
 `;
   const app=`  ${pushCard()}
   ${fbOn()&&fbMode?vAccount():""}<section id="backup"><h2>Move or back up your data</h2><p class="mute">Copy your code here, then paste it into the app on another phone or browser. The code holds your stats, maxes, workouts, cardio, check-ins and food, so keep it private.</p>
-  <div class="row"><button class="primary" id="bkcopy" data-act="bkcopy">Copy my code</button><button id="bkfile" data-act="bkfile">Save a backup file</button></div>
+  <div class="row"><button class="primary" id="bkcopy" data-act="bkcopy">Copy my code</button>${window.claude?"":`<button id="bkfile" data-act="bkfile">Save a backup file</button>`}</div>
   <label>Paste a code to load it<textarea id="bkin" placeholder="Paste your code here" spellcheck="false"></textarea></label><div class="row"><button id="bkload" data-act="bkload">Load this code</button><label class="btnfile">Load a backup file<input type="file" id="bkpick" accept=".txt,text/plain"></label></div><p class="small mute">Loading replaces anything already saved here for the same days. You can undo it right after.</p></section>
   ${Object.values(P.swaps).some(o=>Object.keys(o||{}).length)||Object.values(P.adds||{}).some(a=>a?.length)?`<div><button id="resetsw" data-act="resetsw">Undo all lift swaps and added lifts</button></div>`:""}`;
   return `<h1>Goals</h1>
