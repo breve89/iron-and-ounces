@@ -73,7 +73,7 @@ label{display:grid;gap:4px;font-size:13.5px;font-weight:500;color:var(--mute);mi
 .days button[aria-pressed="true"]{border-color:var(--accent);background:var(--panel2);color:var(--acc-t)}
 .ex{padding:16px;display:grid;gap:10px}
 .set{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) 84px;gap:8px;align-items:center}
-.set .ok{padding:8px 4px}.set.done .ok{background:var(--good);border-color:var(--good);color:#06210f}
+.set .ok{padding:8px 4px;min-height:52px;font-weight:800}.set input{min-height:52px;font-size:18px;text-align:center}.set.done .ok{background:var(--good);border-color:var(--good);color:#06210f}
 .sethead{font-size:13px;color:var(--mute)}
 .fwhy{margin:2px 0 0;line-height:1.4}.pcalc{display:grid;gap:8px}.pcalc input{max-width:160px}
 .load{display:flex;align-items:center;gap:3px;min-height:38px;flex-wrap:wrap}.load:empty{display:none}
@@ -222,12 +222,17 @@ summary{cursor:pointer;padding-block:10px;font-weight:700;color:var(--acc-t)}
 .fdots{display:flex;flex-wrap:wrap;justify-content:center;gap:0}.fdots button{min-width:44px;min-height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
 .fdots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--mute)}.fdots .on i{background:var(--good);border-color:var(--good)}.fdots .xs i{border-radius:3px}.fdots [aria-current="step"] i{outline:2px solid var(--accent);outline-offset:3px}
 .fview{display:grid;gap:14px}
+.inst{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 14px;align-items:start;padding:14px 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--accent) 50%,var(--line));background:var(--panel)}
+.inst img{width:48px;height:48px;border-radius:12px}.inst h3{margin:0 0 2px}.inst p{margin:0}.inst ol{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.inst .row{grid-column:1/-1;gap:10px}.inst .row button{min-height:48px}.inst .shr{display:inline-block;width:18px;height:18px;vertical-align:-3px;color:var(--acc-t)}
 .fhead{display:grid;gap:4px}.fhead p{margin:0}.fdet>summary{gap:10px;font-weight:600}.fdet>summary small{font-weight:400}.fdetb{display:grid;gap:10px;padding-bottom:12px}.fdetb p{margin:0}.fdetb .row{flex-wrap:wrap;gap:4px 12px}.fview h1{font-size:clamp(26px,7vw,40px);line-height:1.1}
 .fset{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:14px}
-.fctl{display:grid;gap:6px}.fstep{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:10px}
-.fstep button{min-height:64px;font:800 28px/1 var(--display);padding:0}
-.fstep input{min-width:0;min-height:64px;text-align:center;font:800 36px/1 var(--display);font-variant-numeric:tabular-nums;background:var(--field);border:1px solid var(--line);border-radius:10px}
-button.flog{min-height:56px;width:100%;font-size:18px}
+.fctl{display:grid;gap:6px}.fctl .lab{font-size:15px;font-weight:700}.fstep{display:grid;grid-template-columns:clamp(68px,22vw,88px) minmax(0,1fr) clamp(68px,22vw,88px);gap:10px}
+.fstep button{min-height:72px;font:800 40px/1 var(--display);padding:0;border-radius:14px;background:var(--panel2);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.fstep input{min-width:0;min-height:72px;text-align:center;font:800 clamp(34px,10.5vw,46px)/1 var(--display);font-variant-numeric:tabular-nums;background:var(--field);border:1px solid var(--line);border-radius:14px}
+button.flog{min-height:72px;width:100%;font-size:22px;border-radius:14px;touch-action:manipulation;letter-spacing:.03em}
+.fset{gap:10px}.fset .rir{gap:8px}.fset .rir button{flex:1;min-width:52px;min-height:60px;font-size:20px;font-weight:800}
+.fnav button{min-height:56px;font-size:16px}.fset>.row button:not(.text){min-height:60px;flex:1}
 .flist{display:grid}.flist .item{grid-template-columns:auto minmax(0,1fr) auto;background:none;border-inline:0;border-bottom:0;border-radius:0;text-align:left;font-weight:400}.flist .item.on{color:var(--acc-t)}
 .fnav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .focusm .float{bottom:calc(12px + env(safe-area-inset-bottom,0px))}.focusm:has(.fset input:focus) #timer{display:none}.focusm #timer{width:min(100%,560px);justify-content:space-between;border-radius:16px;padding:10px 14px}
@@ -1337,6 +1342,28 @@ function vLift(){
   ${done?W[k].finished?`<p class="small mute">You finished this workout${W[k].finishedAt?" at "+new Date(W[k].finishedAt).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}):""}. Your recap is at the top.</p>`:`<div class="finish"><button class="primary" id="finishw" data-act="finishw" data-k="${k}">Finish workout</button><span class="small mute">Saves your workout and shows your recap.</span></div>`:""}</section>
   ${vCore(day,W[k])}${vStretch(day,W[k])}`;
 }
+/* ---------- install nudge: add the app to the Home Screen ---------- */
+// Android and desktop Chrome hand us an install event; iPhones and iPads need the Share sheet, so we show the steps.
+var instEvt=null;
+function instDone(){return navigator.standalone===true||matchMedia("(display-mode: standalone)").matches||!!window.claude}
+function instIOS(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
+function instCan(){return !instDone()&&(!!instEvt||instIOS())}
+function instHidden(){try{return Date.now()<+(localStorage.getItem("ui-inst-x")||0)}catch(e){return false}}
+function instHTML(inGoals){
+  if(!instCan())return "";
+  const why="It opens full screen like a real app, works with no signal, and can buzz you when rest is over.";
+  const share=`<svg class="shr" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>`;
+  const body=instEvt?`<p class="small mute">${why}</p>`
+    :`<p class="small mute">${why}</p><ol class="small"><li>Tap Share ${share} in ${/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent)?"your browser's":"Safari's"} toolbar.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>, then open the app from the new icon.</li></ol>`;
+  const btns=`<div class="row">${instEvt?`<button class="primary" id="instgo" data-act="instgo">Install app</button>`:""}${inGoals?"":`<button class="text" id="instx" data-act="instx">Not now</button>`}</div>`;
+  return `<section class="inst" id="${inGoals?"instg":"insth"}"><img src="icon-192.png" alt=""><div><h3>Put Iron &amp; Ounces on your Home Screen</h3>${body}</div>${instEvt||!inGoals?btns:""}</section>`;
+}
+// On Today, wait until the app has been set up or used, and stay away for 3 weeks after Not now.
+function instHome(){return !instHidden()&&(P.setup||Object.keys(W).length>0)?instHTML(false):""}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEvt=e;if(typeof ready!=="undefined"&&ready&&(tab==="home"||tab==="goals")&&!focus)render()});
+addEventListener("appinstalled",()=>{instEvt=null;if(tab==="home"||tab==="goals")render()});
+async function instGo(){const e=instEvt;if(!e)return;instEvt=null;try{await e.prompt();const r=await e.userChoice;if(r&&r.outcome==="accepted")toast("Installed. Open Iron & Ounces from your Home Screen.");else instEvt=null}catch(x){}render()}
+function instNo(){try{localStorage.setItem("ui-inst-x",String(Date.now()+21*864e5))}catch(e){}render();toast("Got it. You can install any time from You.")}
 /* ---------- workout mode: one lift at a time, then core, then stretch ---------- */
 let focus=null,fd=null,fEdit=null; // focus {day,i,date}: i is the lift index, then core (lifts) and stretch (lifts+1). fd is the set being entered {key,w,r}, w in the shown unit.
 function fSave(){try{focus?localStorage.setItem("ui-focus",JSON.stringify(focus)):localStorage.removeItem("ui-focus")}catch(e){}}
@@ -1647,7 +1674,7 @@ function vGoals(){
   const bodyfood=`  <section id="body"><h2>Body stats</h2>${P.setup?"":`<p class="mute">These are example stats. Change any of them to set your own.</p>`}<div class="grid">${s("sex","Sex (for calorie math)",{m:"Male",f:"Female",x:"Average of both"},P.sex)}${n("age","Age",P.age,13,100)}${n("ft","Height, feet",P.ft,3,8)}${n("inch","Height, inches",P.inch,0,11.9)}${wn(n,"weight",`Weight (${wU()})`,P.weight,60,900)}${s("activity","Activity outside of sleep",{1.2:"Desk job, little walking",1.375:"Light, 1–3 workouts a week",1.5:"Moderate, 4–5 workouts a week",1.725:"Active job plus training"},P.activity)}${n("kcal","Custom calorie target",P.kcal,800,8000,'placeholder="Calculated"')}</div></section>
   <section class="panel"><h2 class="num">${r0(T.kcal)} calories a day</h2><p class="num">${T.p} g protein, ${T.c} g carbs, ${T.f} g fat</p><p class="small mute">Estimated maintenance is ${r0(T.maint)} calories. ${P.kcal?"You set a custom target.":P.age<18&&P.goal==="fat"?"Under 18, the app keeps you at maintenance.":"The target is adjusted for your goal."} These are estimates from the Mifflin-St Jeor formula. Compare them with your weight trend after two weeks. Check with a doctor first if you have a medical condition or are pregnant.</p></section>
 `;
-  const app=`  ${pushCard()}
+  const app=`  ${instHTML(true)}${pushCard()}
   ${fbOn()&&fbMode?vAccount():""}<section id="backup"><h2>Move or back up your data</h2><p class="mute">Copy your code here, then paste it into the app on another phone or browser. The code holds your stats, maxes, workouts, cardio, check-ins and food, so keep it private.</p>
   <div class="row"><button class="primary" id="bkcopy" data-act="bkcopy">Copy my code</button>${window.claude?"":`<button id="bkfile" data-act="bkfile">Save a backup file</button>`}</div>
   <label>Paste a code to load it<textarea id="bkin" placeholder="Paste your code here" spellcheck="false"></textarea></label><div class="row"><button id="bkload" data-act="bkload">Load this code</button><label class="btnfile">Load a backup file<input type="file" id="bkpick" accept=".txt,text/plain"></label></div><p class="small mute">Loading replaces anything already saved here for the same days. You can undo it right after.</p></section>
@@ -2565,7 +2592,7 @@ function vHome(){
   return oneNote(setupNote(),wkReady&&`<div class="notice row between"><span>${wkG.none?`Your weekly check-in for ${wkd===1?"last":"this"} week is ready.`:wkd===1?`Last week: ${wkG.letter}. Final Tuesday night.`:`This week so far: ${wkG.letter}. Final Tuesday night.`}</span><button class="text" id="gowk" data-act="goweekly" data-v="${wkd===1?-1:0}">See it</button></div>`,backupNote())+`<div class="row between"><h1>Today</h1><span class="pill">${new Date().toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}</span></div>
   ${hero}${tiles}
   <div class="row hlinks"><a class="text" href="#train" id="h-plan">Full plan</a><button class="text" id="hcardio" data-act="gocardio">Log cardio</button><button class="text" id="hfood" data-act="gofood">Log food</button></div>
-  ${check}`;
+  ${check}${instHome()}`;
 }
 function vRecovery(){
   const g=gameStats();
@@ -2733,6 +2760,15 @@ function vAccount(){
 }
 
 const M=document.getElementById("main");let needs=false;
+// Press and hold + or − in workout mode to keep stepping, so 135 to 225 is one hold, not eighteen taps.
+var stepHeld=false,stepT=0;
+function stepStop(){clearTimeout(stepT);clearInterval(stepT);stepT=0}
+M.addEventListener("pointerdown",e=>{const b=e.target.closest('[data-act="fstep"]');if(!b||!ready||e.button>0)return;stepStop();stepHeld=false;const f=b.dataset.f,v=+b.dataset.v;
+  stepT=setTimeout(()=>{stepHeld=true;fStep(f,v);stepT=setInterval(()=>{if(!document.body.contains(b))return stepStop();fStep(f,v)},110)},450)});
+M.addEventListener("pointerout",e=>{if(stepT&&e.target.closest?.('[data-act="fstep"]'))stepStop()});
+addEventListener("pointerup",()=>{stepStop();setTimeout(()=>stepHeld=false,0)});
+addEventListener("pointercancel",()=>{stepStop();stepHeld=false});
+M.addEventListener("contextmenu",e=>{if(e.target.closest?.('[data-act="fstep"]'))e.preventDefault()});
 function render(){
   mergeCustom();gsMemo=null;
   const m=document.getElementById("main"),a=document.activeElement?.id,open=[...m.querySelectorAll("details[open]")].map(x=>x.id);
@@ -2918,7 +2954,9 @@ M.addEventListener("click",async e=>{
     case"focus":fOpen(d.v);break;
     case"fexit":fExit();scrollTo(0,0);document.getElementById("wmode")?.focus({preventScroll:true});break;
     case"fgo":fGo(+d.v);break;
-    case"fstep":fStep(d.f,+d.v);break;
+    case"fstep":if(stepHeld){stepHeld=false;break}fStep(d.f,+d.v);break;
+    case"instgo":instGo();break;
+    case"instx":instNo();break;
     case"flog":fLog(d.ex,+d.j);break;
     case"fsedit":{const same=fEdit&&fEdit.ex===d.ex&&fEdit.j===+d.j;fEdit=same?null:{ex:d.ex,j:+d.j};fd=null;rirAsk=null;render();if(!same)document.getElementById("fw")?.focus({preventScroll:true});break}
     case"fcancel":fEdit=null;fd=null;render();break;
