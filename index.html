@@ -2736,6 +2736,10 @@ const M=document.getElementById("main");let needs=false;
 function render(){
   mergeCustom();gsMemo=null;
   const m=document.getElementById("main"),a=document.activeElement?.id,open=[...m.querySelectorAll("details[open]")].map(x=>x.id);
+  // Keep what you tapped (or, failing that, the first thing on screen) in the same place on screen, so content
+  // that folds or appears above it doesn't make the page jump. Code that scrolls on purpose does so after render().
+  let anc=null,ancTop=0;{const tryId=id=>{const e=id&&m.querySelector("#"+CSS.escape(id));if(!e)return false;const r=e.getBoundingClientRect();if(!r.height&&!r.width)return false;anc=id;ancTop=r.top;return true};
+    if(!tryId(lastAct)&&!tryId(a))for(const e of m.querySelectorAll("[id]")){const r=e.getBoundingClientRect();if(r.height&&r.top>=0){anc=e.id;ancTop=r.top;break}}}
   const sx=m.querySelector(".swipe")?.scrollLeft||0;
   if(ready&&profOK&&!P.dlStart&&!(fbMode&&!fbUser&&!fbSkip)){P.dlStart=monday(today());save("profile")}
   const sign=fbMode&&!fbUser&&!fbSkip;document.body.classList.toggle("focusm",!!focus&&!sign);document.body.dataset.tab=sign||focus?"":tab;
@@ -2743,6 +2747,7 @@ function render(){
   if(sx&&m.querySelector(".swipe"))m.querySelector(".swipe").scrollLeft=sx;
   const hh=m.querySelector("#holoHost");holoEx=hh&&tab==="train"&&tipOpen?tipOpen.ex:null;if(hh&&holoState==="fail")hh.hidden=true;else if(hh){hh.appendChild(holo);if(G)G.size();initHolo();updateHolo()}
   open.forEach(i=>{const e=document.getElementById(i);if(e)e.open=true});
+  if(anc){const e=m.querySelector("#"+CSS.escape(anc));if(e){const dy=e.getBoundingClientRect().top-ancTop;if(Math.abs(dy)>1)scrollBy(0,dy)}}
   if(a&&m.querySelector("#"+CSS.escape(a)))document.getElementById(a).focus({preventScroll:true});
   document.querySelectorAll(".tabs a").forEach(x=>x.hash==="#"+(tab==="train"?"home":tab)?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));
   gsMemo=null;
