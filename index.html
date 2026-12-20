@@ -17,6 +17,7 @@
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);margin:0;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .page{padding-block:18px 190px}
+html{scroll-padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}html:has(body.focusm){scroll-padding-top:calc(84px + env(safe-area-inset-top,0px));scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 header{margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:12px;padding-block:10px}
 .brand{display:flex;align-items:center;gap:10px;font:800 20px/1 var(--display);text-transform:uppercase;letter-spacing:-.01em;color:var(--ink);text-decoration:none;margin-right:auto}
@@ -34,7 +35,7 @@ p{margin:0;max-width:65ch}.mute{color:var(--mute)}.small{font-size:13.5px}.num{f
 @media(prefers-reduced-motion:no-preference){#main.in{animation:viewIn .3s cubic-bezier(.2,.7,.2,1)}@keyframes viewIn{from{opacity:.4;transform:translateY(8px)}}}
 section{display:grid;gap:14px;min-width:0}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;min-width:0}.between{justify-content:space-between}
-.tabs{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
+.tabs{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
 .tabs a{display:grid;justify-items:center;align-content:end;gap:3px;min-height:48px;color:var(--mute);text-decoration:none;font:700 11px/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em}
 .tabs a[aria-current]{color:var(--ink)}.tabs a[aria-current] .icn{stroke-width:2.6}
 .tabs .mid i{width:54px;height:54px;margin-top:-26px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;border:4px solid var(--bg)}
@@ -111,11 +112,11 @@ summary{cursor:pointer;padding-block:10px;font-weight:700;color:var(--acc-t)}
 .float{position:fixed;z-index:6;left:0;right:0;bottom:calc(96px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;justify-items:center;pointer-events:none;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .float>div{pointer-events:auto;background:var(--float);color:var(--float-ink);border:1px solid var(--float);box-shadow:0 6px 24px #0003;border-radius:999px;padding:4px 18px;display:flex;align-items:center;gap:14px;min-height:46px;max-width:100%}
 .float button{background:none;border:0;color:var(--accent);padding:4px}
-#timer{gap:8px;padding:4px 12px}#timer .rt{display:grid;text-align:center;line-height:1.25;min-width:0}#timer #rt{font-size:17px}#timer .rt small{color:var(--mute);font-size:12px;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#timer .rt small:empty{display:none}
+#timer{gap:8px;padding:4px 12px}#timer .rt{display:grid;text-align:center;line-height:1.25;min-width:0}#timer #rt{font-size:17px}#timer .rt #rt{white-space:nowrap}#timer .rt small{color:var(--mute);font-size:12px;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#timer .rt small:empty{display:none}
 #timer #rminus,#timer #rplus{font-variant-numeric:tabular-nums;color:var(--mute);min-width:40px}
 #timer.ring{border-color:var(--good);background:color-mix(in srgb,var(--good) 30%,var(--float))}#timer.ring #rt{color:var(--good)}
 @media(prefers-reduced-motion:no-preference){#timer.ring{animation:ring .6s ease-in-out 4}@keyframes ring{50%{transform:scale(1.06)}}}
-#ach{pointer-events:none;position:fixed;z-index:20;left:0;right:0;top:calc(76px + env(safe-area-inset-top,0px));margin:0 auto;width:fit-content;max-width:92%;background:var(--float);color:var(--float-ink);border:1px solid var(--accent);border-radius:999px;padding:11px 20px;display:flex;gap:10px;align-items:center;font-weight:700}#ach .icn{color:var(--acc-t)}
+#ach{pointer-events:none;position:fixed;z-index:20;left:0;right:0;top:calc(10px + env(safe-area-inset-top,0px));margin:0 auto;width:fit-content;max-width:92%;background:var(--float);color:var(--float-ink);border:1px solid var(--accent);border-radius:999px;padding:11px 20px;display:flex;gap:10px;align-items:center;font-weight:700}#ach .icn{color:var(--acc-t)}
 #conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:19}
 /* Dashboard */
 .dash{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
@@ -195,8 +196,8 @@ summary{cursor:pointer;padding-block:10px;font-weight:700;color:var(--acc-t)}
 .mlog{flex:1;display:grid;gap:1px;justify-items:start;text-align:left;border:0;background:none;min-width:0}.mlog b{overflow-wrap:anywhere}.mlog small{color:var(--mute);font-weight:500;font-size:12.5px}
 .mform{display:grid;gap:12px}.mform fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}.mform .altchk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:14.5px}.mform .altchk input{width:20px;height:20px;min-height:20px;flex:none;margin:0}
 .scanb{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-#sheet{position:fixed;inset:0;z-index:9;background:#000b;display:grid;place-items:end center;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}#sheet[hidden]{display:none}
-.sheetin{width:min(100%,460px);max-height:calc(100dvh - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:14px}
+#sheet{position:fixed;inset:0;z-index:9;background:#000b;display:grid;place-items:end center;padding:16px;padding-top:max(16px,env(safe-area-inset-top,0px));padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}#sheet[hidden]{display:none}
+.sheetin{width:min(100%,460px);max-height:calc(100dvh - max(16px,env(safe-area-inset-top,0px)) - max(16px,env(safe-area-inset-bottom,0px)));overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:14px}
 .sheetin h2{margin:0}.sheetin>.row.between{flex-wrap:nowrap;align-items:center}.cam{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3}.cam video{width:100%;height:100%;object-fit:cover;display:block}
 .cam::after{content:"";position:absolute;left:12%;right:12%;top:38%;bottom:38%;border:2px solid var(--accent);border-radius:10px;box-shadow:0 0 0 999px #0006}
 .scanrow{display:flex;gap:8px;align-items:end}.scanrow label{flex:1}.prod{display:grid;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px}
@@ -231,7 +232,8 @@ button.flog{min-height:56px;width:100%;font-size:18px}
 .flist{display:grid}.flist .item{grid-template-columns:auto minmax(0,1fr) auto;background:none;border-inline:0;border-bottom:0;border-radius:0;text-align:left;font-weight:400}.flist .item.on{color:var(--acc-t)}
 .fnav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .focusm .float{bottom:calc(12px + env(safe-area-inset-bottom,0px))}.focusm:has(.fset input:focus) #timer{display:none}.focusm #timer{width:min(100%,560px);justify-content:space-between;border-radius:16px;padding:10px 14px}
-.focusm #timer #rt{font-size:30px}.focusm #timer .rt small{font-size:14px;max-width:56vw}.focusm #timer button{min-width:54px;min-height:54px;font-size:17px}
+.focusm #timer #rt{font-size:30px}@media(max-width:419px){.focusm #timer{gap:4px;padding:8px 10px}.focusm #timer #rt{font-size:26px}.focusm #timer .rw{display:none}.focusm #timer button{min-width:46px}}
+@media(max-width:719px){body:has(#main :is(input,textarea,select):focus) :is(.tabs,#timer){display:none}}.focusm #timer .rt small{font-size:14px;max-width:56vw}.focusm #timer button{min-width:54px;min-height:54px;font-size:17px}
 @media(min-width:720px){header .wrap{padding-block:12px}.tabs{position:static;display:flex;gap:6px;background:none;border:0;padding:0}.tabs a{display:block;min-height:0;padding:11px 14px;border-radius:8px;background:none;color:var(--mute);font-size:14px;text-transform:none;letter-spacing:0}.tabs a i,.tabs a .icn{display:none!important}.tabs a[aria-current]{background:var(--panel2);color:var(--ink)}.page{padding-bottom:110px}.float{bottom:20px}.swipe{grid-auto-columns:minmax(0,1fr)}}
 .btnfile{position:relative;display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:8px 14px;font-weight:600;color:var(--ink);font-size:15px;cursor:pointer}.btnfile:hover{border-color:var(--accent)}.btnfile:focus-within{outline:3px solid var(--accent);outline-offset:2px}.btnfile input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .setup{gap:16px}.setup>.row:last-child{margin-top:6px}.setup>.row:last-child button{flex:1}.setup #maxes>h2{display:none}
@@ -1365,7 +1367,7 @@ function fLog(ex,j){const x=fCur();if(!x||x.e.id!==ex||!fd)return;
   if(r===""){toast("Enter how many reps you did.");document.getElementById("fr")?.focus();return}
   document.activeElement?.blur();
   if(fEdit){const {k,s}=setRec(ex,j);s.w=w;s.r=r;save("w-"+k);fEdit=null;fd=null;render();toast("Set updated");return}
-  const k=logSet(ex,j,w,r);fd=null;if(!rirAsk)fAdvance(ex);render();maybeConfetti(k)}
+  const k=logSet(ex,j,w,r);fd=null;if(!rirAsk)fAdvance(ex);render();maybeConfetti(k);clearOfFloat(M.querySelector(".fset"))}
 function fFmt(ms){const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=String(t%60).padStart(2,"0");return h?`${h}:${String(m).padStart(2,"0")}:${s}`:`${m}:${s}`}
 function fStart(){let t=0;for(const a of Object.values(fLog_()))for(const z of a||[])if(z&&z.done&&z.t>0&&(!t||z.t<t))t=+z.t;return t}
 setInterval(()=>{const el=focus&&document.getElementById("fel"),t=el&&fStart();if(t)el.textContent=fFmt(Date.now()-t)},1000);
@@ -2814,12 +2816,18 @@ setInterval(()=>{if(wl&&Date.now()>wlUntil&&!focus){wl.release().catch(()=>{});w
 // The end time is saved, so the timer survives switching apps or a reload.
 function restSave(){pushSync();try{restEnd?localStorage.setItem("ui-rest",JSON.stringify({e:restEnd,l:restLab})):localStorage.removeItem("ui-rest")}catch(e){}}
 function stopRest(){clearInterval(restI);restEnd=0;restSave();const el=document.getElementById("timer");el.hidden=true;el.classList.remove("ring");document.title=baseTitle}
+// After a set is logged the rest timer pops up over the bottom of the screen, and in workout mode the page can
+// end up with the reps-left card under the sticky header. Nudge the page so what you tap next sits between the two.
+function clearOfFloat(...els){els=els.filter(Boolean);if(!els.length)return;requestAnimationFrame(()=>{const f=document.querySelector(".float"),rs=els.map(e=>e.getBoundingClientRect()),r={top:Math.min(...rs.map(x=>x.top)),bottom:Math.max(...rs.map(x=>x.bottom))};
+  const kids=[...f.children].filter(c=>!c.hidden&&c.offsetHeight),top=Math.min(innerHeight,...kids.map(c=>c.getBoundingClientRect().top))-12;
+  const head=(document.querySelector(".fbar")?.getBoundingClientRect().bottom||0)+12;
+  if(r.top<head)scrollBy(0,r.top-head);else{const dy=Math.min(r.bottom-top,r.top-head);if(dy>0)scrollBy(0,dy)}})}
 function startRest(s,label){restEnd=Date.now()+s*1000;restLab=label||"";rang=false;restSave();keepAwake(true);if(sound)try{actx=actx||new AudioContext();actx.resume()}catch(e){}runRest()}
 function runRest(){
   clearInterval(restI);const el=document.getElementById("timer");el.hidden=false;el.classList.remove("ring");
   el.innerHTML='<button id="rminus" aria-label="15 seconds less rest">−15</button><span class="rt"><b class="num" id="rt" role="timer"></b><small id="rnext"></small></span><button id="rplus" aria-label="15 seconds more rest">+15</button><button id="rskip">Skip</button>';
   const tick=()=>{const n=Math.ceil((restEnd-Date.now())/1000),f=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`;
-    document.getElementById("rt").textContent=n>0?`Rest ${f(n)}`:"Rest done. Next set.";document.getElementById("rnext").textContent=restLab;
+    document.getElementById("rt").innerHTML=n>0?`<span class="rw">Rest </span>${f(n)}`:'<span class="rw">Rest done. </span>Next set';document.getElementById("rnext").textContent=restLab;
     document.title=n>0?`${f(n)} rest · ${baseTitle}`:`Rest done · ${baseTitle}`;
     if(n<=2&&pushArmed&&document.visibilityState==="visible"){clearTimeout(pushT);pushArmed=false;pushPost("/cancel",{})}
     if(n<=0&&!rang){rang=true;el.classList.add("ring");beep([880,880,1175]);try{navigator.vibrate?.([300,120,300])}catch(e){}}
@@ -2919,7 +2927,7 @@ M.addEventListener("click",async e=>{
       if(s.done){unlogSet(d.ex,+d.j);render();maybeConfetti(k);break}
       if(s.w==="")s.w=d.sw===""?"":wIn(+d.sw);if(s.r==="")s.r=+d.sr;
       if(s.w===""&&d.eq!=="w"){save("w-"+k);render();document.getElementById(`w-${d.ex}-${d.j}`).focus();toast("Enter the weight you lifted.");return}
-      logSet(d.ex,+d.j,s.w,s.r);render();maybeConfetti(k);break}
+      logSet(d.ex,+d.j,s.w,s.r);render();maybeConfetti(k);clearOfFloat(M.querySelector(".rir"),document.getElementById(`ok-${d.ex}-${+d.j+1}`));break}
     case"focus":fOpen(d.v);break;
     case"fexit":fExit();scrollTo(0,0);document.getElementById("wmode")?.focus({preventScroll:true});break;
     case"fgo":fGo(+d.v);break;
