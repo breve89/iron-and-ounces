@@ -303,7 +303,7 @@ body:has(#timer:not([hidden])) .gobar{bottom:calc(var(--navh) + 62px)}
 .eat{display:grid;gap:10px}.eat>label{font-size:20px;font-weight:750;color:var(--ink)}.eatrow{display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:8px}.eatrow textarea{min-height:60px;border:2px solid var(--ink);border-radius:22px;padding:16px 18px;line-height:1.3;resize:none;field-sizing:content}.eatrow button{min-height:60px;padding:0;border-radius:22px;display:grid;place-items:center;font-size:12.5px;gap:0}
 .usual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.usual button{min-height:62px;border:0;border-radius:18px;text-align:left;padding:8px 14px;font-size:16px;line-height:1.2;font-weight:700;overflow:hidden}.usual small{display:block;font-size:14.5px;font-weight:500;color:var(--mute)}
 .gst small{font-weight:400}.credit{font-size:14.5px;color:var(--mute)}.credit a{color:var(--acc-t)}
-.mini .mt{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center}.mini .mt .demo{width:88px}.ex .exh{display:flex;gap:14px;align-items:center}.exh .demo{width:72px;border-radius:14px}.exh>div{flex:1;min-width:0}
+.mini .mt{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center}.mini .mt .demo{width:88px}.mini .mt:not(:has(.demo)){grid-template-columns:minmax(0,1fr)}.ex .exh{display:flex;gap:14px;align-items:center}.exh .demo{width:72px;border-radius:14px}.exh>div{flex:1;min-width:0}
 .recd>summary span{margin-left:8px;font-weight:500}</style>
 <header><div class="wrap">
   <nav class="subs" aria-label="View"><a href="#home" id="sub-now">Today</a><a href="#progress" id="sub-hist">History</a></nav>
@@ -713,7 +713,18 @@ ropepush|Rope pushdown|arms|i|c|tri|Split the rope at the bottom
 ohcable|Overhead cable extension|arms|i|c|tri long|Face away, elbows by your ears
 dbskull|Dumbbell skull crusher|arms|i|d|tri long|Lower the dumbbells beside your head
 jm|JM press|arms|c|b|tri press|Lower the bar toward your chin, elbows forward
-machdip|Machine dip|arms|c|m|tri press|Elbows back, full lockout`.split("\n").map(l=>{const [id,name,day,type,eq,focus,cue]=l.split("|");return{id,name,day,type,eq,focus,cue,alt:true}}));
+machdip|Machine dip|arms|c|m|tri press|Elbows back, full lockout
+incabfly|Incline cable fly|chest|i|c|upper fly|Bench near 30 degrees between the cables, hands finish over your upper chest
+pinbench|Pin bench press|chest|c|b|mid|Bar on the safety pins at chest height, press from a dead stop
+clean|Power clean|legs|c|b|power|Push the floor away, jump and shrug, catch it on your shoulders
+vjump|Seated vertical jump|legs|c|w|power|Sit on a bench, then jump as high as you can
+bjump|Seated broad jump|legs|c|w|power|Sit on a bench, then jump as far forward as you can
+smithbss|Smith machine Bulgarian split squat|legs|c|m|single leg|Rear foot on a bench, reps per leg
+hatfield|Hatfield split squat|legs|c|b|single leg|Safety bar on your back, hands on the rack for balance, reps per leg
+snrdl|Snatch-grip Romanian deadlift|legs|c|b|ham|Hands wide, bar close to your legs, hips back
+ghr|Glute-ham raise|legs|i|w|ham iso|Knees just behind the pad, lower slowly, pull up with your hamstrings
+lypush|Lying cable pushdown|arms|i|c|tri|Lie face up with the cable behind your head, upper arms still, press to lockout
+sapreach|Single-arm preacher curl|arms|i|d|bi short|Upper arm flat on the pad, lower all the way, reps per arm`.split("\n").map(l=>{const [id,name,day,type,eq,focus,cue]=l.split("|");return{id,name,day,type,eq,focus,cue,alt:true}}));
 const EXM=Object.fromEntries(EX.map(e=>[e.id,e]));
 const SPLITS={chest:["Chest","red"],back:["Back","blue"],legs:["Legs","yellow"],shoulders:["Shoulders","green"],arms:["Arms","grey"]};
 const DAYN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -853,7 +864,14 @@ function targets(p=P){
 const totals=day=>(D[day]?.foods||[]).reduce((t,x)=>({k:t.k+x.k,p:t.p+x.p,c:t.c+x.c,f:t.f+x.f}),{k:0,p:0,c:0,f:0});
 
 /* ---------- workout plan ---------- */
-function scheme(e,first){const s=baseScheme(e,first);return P.minutes<=30?{...s,sets:Math.min(s.sets,3),rest:Math.min(s.rest,120)}:s}
+// Power work stays low in reps and well rested, and doesn't change with the goal: it's about speed, not fatigue.
+const JUMPS=["vjump","bjump"],isJump=e=>JUMPS.includes(e.id); // logged by reps only: no weight, no reps left
+function ownScheme(e){const beg=P.level==="beg";
+  if(isJump(e))return{sets:beg?3:4,lo:4,hi:4,rest:90};
+  if(e.id==="clean")return{sets:beg?3:4,lo:2,hi:3,rest:150};
+  if(e.id==="ghr")return{sets:beg?2:3,lo:6,hi:10,rest:90};
+  return null}
+function scheme(e,first){const s=ownScheme(e)||baseScheme(e,first);return P.minutes<=30?{...s,sets:Math.min(s.sets,3),rest:Math.min(s.rest,120)}:s}
 function powerScheme(e,first){
   const g=P.goal,beg=P.level==="beg",cut=g==="fat"?30:0;
   if(e.id==="pushpress")return{sets:3,lo:3,hi:3,rest:150};
@@ -941,6 +959,13 @@ snow|Lie face down, arms by your sides|Sweep the arms overhead and back, keeping
 svend|Press two plates together at your chest|Push them straight out while squeezing the plates hard|Letting the plates separate
 upright|Hands about shoulder-width|Lift the elbows out to the sides to shoulder height|Pulling above shoulder height if it pinches
 wristcurl|Forearms on your thighs, wrists over the knees|Curl the wrists up, then lower slowly|Using momentum from the arms
+clean|Bar over mid foot, back flat, arms long|Push through the floor, then jump and shrug the bar up and drop under it with fast elbows|Pulling with the arms before the legs finish
+vjump|Sit tall on a bench or box, feet flat under your knees|Swing your arms and jump straight up, land softly, then sit and reset before the next one|Rushing the reps so each jump gets lower
+bjump|Sit tall on a bench or box with clear floor ahead|Swing your arms and jump forward, land softly with bent knees, then walk back and reset|Landing on stiff legs
+pinbench|Set the pins so the bar rests just above your chest|Get tight under the bar, press hard, then settle it back on the pins for a full stop|Bouncing the bar off the pins
+hatfield|Light grip on the rack, and count the safety bar's own weight|Lower straight down, then drive up through the front foot|Pulling yourself up with your arms
+ghr|Feet locked in, body straight from knees to head|Lower until your body is level with the floor, then curl yourself back up|Bending at the hips to make it easier
+lypush|Lie on a bench or the floor with your head toward the cable|Straighten the elbows until your arms lock out, then let the bar come back past your forehead|Letting the upper arms swing
 tap|High plank, feet a little wide|Tap the opposite shoulder without letting the hips rock|Twisting the hips side to side`.split("\n").map(l=>{const [k,...t]=l.split("|");return[k,t]}));
 const tipsFor=e=>TIPX[e.id]||TIPS[PAT[e.focus]]||["","",""];
 const BACKM=["ub","la","lb","gl","ha","ca","tr","rd"];
@@ -949,7 +974,7 @@ let tipOpen=null,holoEx=null;
 // Exercise id = picture name in demo/. Core moves start with c: and stretches with s:. A trailing "." is a hold with one pose,
 // and "~" marks a close match rather than the exact exercise. No entry means no picture, and the cue text shows instead.
 // The drawings are RepDB's free tier: in-app use with the credit in vCredit(). See demo/LICENSE.md before adding or copying any.
-const DEMO=Object.fromEntries(`bench=bench-press incdb=incline-db-press dbbench=db-bench-press incbar=incline-bench-press machpress=chest-press-machine dips=dips cablefly=cable-fly pec=pec-deck dbfly=db-fly push=push-up decpush=decline-push-up widepush=wide-grip-push-ups slowpush=push-up dead=deadlift row=barbell-row pulldown=lat-pulldown pullup=pull-up cablerow=seated-cable-row dbrow=single-arm-db-row tbar=chest-supported-machine-row straight=straight-arm-pulldown face=face-pull dbpull=db-pullover dbrdl=dumbbell-romanian-deadlift shrug=db-shrug invrow=inverted-row super=superman squat=squat rdl=romanian-deadlift press=leg-press goblet=goblet-squat lunge=walking-lunge split=bulgarian-split-squat~ dbrdl2=dumbbell-romanian-deadlift legcurl=leg-curl legext=leg-extension calf=bodyweight-calf-raise hip=hip-thrust airsq=bodyweight-squat bridge=single-leg-glute-bridge step=step-ups ohp=ohp dbohp=seated-db-press machohp=machine-shoulder-press lat=lateral-raise cablelat=cable-lateral-raise rear=dumbbell-reverse-fly revpec=machine-reverse-fly upright=dumbbell-upright-row arnold=arnold-press front=dumbbell-front-raise pike=pike-push-ups closebench=close-grip-bench-press curl=barbell-curl pushdown=tricep-pushdown dbcurl=incline-db-curl ohext=overhead-tricep-extension hammer=hammer-curl cablecurl=cable-curl skull=skull-crusher preach=machine-preacher-curl kick=tricep-kickback chin=chin-ups diamond=diamond-push-ups bdip=bench-dips pushpress=push-press nordic=nordic-hamstring-curl wchin=weighted-pull-up~ csrow=chest-supported-db-row altcurl=bicep-curl~ decbench=decline-bench-press-barbell smithinc=smith-machine-incline-bench-press cabpress=cable-chest-press landmine=one-arm-landmine-press archer=archer-push-ups svend=single-db-svend-press incfly=incline-dumbbell-fly pendlay=pendlay-row tbarrow=t-bar-row sealrow=dumbbell-bench-pull neutralpull=close-grip-lat-pulldown singlepull=one-arm-lat-pulldown asstpull=assisted-pull-ups rackpull=rack-pull hyper=back-extension bbshrug=shrug fsquat=front-squat hack=hack-squat smithsq=smith-machine-squat revlunge=reverse-lunge dbsplit=bulgarian-split-squat sumo=sumo-deadlift goodam=good-morning seatcurl=seated-leg-curl glutebr=barbell-glute-bridge abduct=hip-abduction sissy=sissy-squat seatcalf=seated-calf-raise dbcalf=dumbbell-calf-raise~ smithohp=smith-machine-shoulder-press dbstand=dumbbell-shoulder-press zpress=seated-barbell-overhead-press~ machlat=plate-loaded-lateral-raise cablerear=cable-reverse-fly bandpull=band-pull-apart cablefront=cable-front-raise ezcurl=ez-bar-curl spider=spider-curl conc=concentration-curl revcurl=reverse-curl ropehammer=cable-hammer-curl wristcurl=dumbbell-wrist-curl ohcable=cable-overhead-tricep-extension dbskull=db-skull-crusher machdip=seated-dip-machine elepike=pike-push-ups~ c:plank=plank. c:deadbug=dead-bug c:hollow=hollow-body-hold. c:rkc=plank. c:abwheel=ab-wheel-rollout c:pallof=cable-pallof-press c:birddog=bird-dog c:russian=russian-twist c:renegade=renegade-row c:hangknee=hanging-knee-raise c:revcrunch=reverse-crunches c:cablecrunch=cable-crunch c:vup=v-ups c:legraise=lying-leg-raise c:sideplank=side-plank. c:suitcase=suitcase-carry. c:copen=copenhagen-plank. s:doorway=doorway-chest-stretch. s:ohtri=overhead-triceps-stretch. s:thread=thread-the-needle. s:child=childs-pose. s:hanglat=bench-lat-stretch. s:catcow=cat-cow. s:couch=bench-couch-stretch. s:frog=frog-stretch. s:wallcalf=standing-calf-stretch. s:xbody=cross-body-shoulder-stretch. s:uptrap=neck-side-stretch. lowfly=cable-fly~ hifly=cable-fly~ incmach=chest-press-machine~ machrow=close-grip-lat-pulldown~ machpull=lat-pulldown~ meadows=t-bar-row~ cablepull=straight-arm-pulldown~ lyface=face-pull~ slider=ball-leg-curl~ leanlat=cable-lateral-raise~ platefront=dumbbell-front-raise~ bayes=cable-curl~ french=cable-overhead-tricep-extension~ ropepush=tricep-pushdown~ jm=close-grip-bench-press~ tap=high-plank.~ c:shoulderTap=high-plank.~ c:bodysaw=plank.~ c:decsit=decline-crunch~ c:cableside=dumbbell-side-bend~ s:hamstr=standing-forward-fold.~ s:fig4=banded-figure-4-stretch.~`.split(" ").map(s=>{const [id,v]=s.split("="),src=v.replace(/[.~]/g,"");return[id,{src:`demo/${src}.webp`,one:v.includes("."),near:v.includes("~")}]}));
+const DEMO=Object.fromEntries(`bench=bench-press incdb=incline-db-press dbbench=db-bench-press incbar=incline-bench-press machpress=chest-press-machine dips=dips cablefly=cable-fly pec=pec-deck dbfly=db-fly push=push-up decpush=decline-push-up widepush=wide-grip-push-ups slowpush=push-up dead=deadlift row=barbell-row pulldown=lat-pulldown pullup=pull-up cablerow=seated-cable-row dbrow=single-arm-db-row tbar=chest-supported-machine-row straight=straight-arm-pulldown face=face-pull dbpull=db-pullover dbrdl=dumbbell-romanian-deadlift shrug=db-shrug invrow=inverted-row super=superman squat=squat rdl=romanian-deadlift press=leg-press goblet=goblet-squat lunge=walking-lunge split=bulgarian-split-squat~ dbrdl2=dumbbell-romanian-deadlift legcurl=leg-curl legext=leg-extension calf=bodyweight-calf-raise hip=hip-thrust airsq=bodyweight-squat bridge=single-leg-glute-bridge step=step-ups ohp=ohp dbohp=seated-db-press machohp=machine-shoulder-press lat=lateral-raise cablelat=cable-lateral-raise rear=dumbbell-reverse-fly revpec=machine-reverse-fly upright=dumbbell-upright-row arnold=arnold-press front=dumbbell-front-raise pike=pike-push-ups closebench=close-grip-bench-press curl=barbell-curl pushdown=tricep-pushdown dbcurl=incline-db-curl ohext=overhead-tricep-extension hammer=hammer-curl cablecurl=cable-curl skull=skull-crusher preach=machine-preacher-curl kick=tricep-kickback chin=chin-ups diamond=diamond-push-ups bdip=bench-dips pushpress=push-press nordic=nordic-hamstring-curl wchin=weighted-pull-up~ csrow=chest-supported-db-row altcurl=bicep-curl~ decbench=decline-bench-press-barbell smithinc=smith-machine-incline-bench-press cabpress=cable-chest-press landmine=one-arm-landmine-press archer=archer-push-ups svend=single-db-svend-press incfly=incline-dumbbell-fly pendlay=pendlay-row tbarrow=t-bar-row sealrow=dumbbell-bench-pull neutralpull=close-grip-lat-pulldown singlepull=one-arm-lat-pulldown asstpull=assisted-pull-ups rackpull=rack-pull hyper=back-extension bbshrug=shrug fsquat=front-squat hack=hack-squat smithsq=smith-machine-squat revlunge=reverse-lunge dbsplit=bulgarian-split-squat sumo=sumo-deadlift goodam=good-morning seatcurl=seated-leg-curl glutebr=barbell-glute-bridge abduct=hip-abduction sissy=sissy-squat seatcalf=seated-calf-raise dbcalf=dumbbell-calf-raise~ smithohp=smith-machine-shoulder-press dbstand=dumbbell-shoulder-press zpress=seated-barbell-overhead-press~ machlat=plate-loaded-lateral-raise cablerear=cable-reverse-fly bandpull=band-pull-apart cablefront=cable-front-raise ezcurl=ez-bar-curl spider=spider-curl conc=concentration-curl revcurl=reverse-curl ropehammer=cable-hammer-curl wristcurl=dumbbell-wrist-curl ohcable=cable-overhead-tricep-extension dbskull=db-skull-crusher machdip=seated-dip-machine elepike=pike-push-ups~ c:plank=plank. c:deadbug=dead-bug c:hollow=hollow-body-hold. c:rkc=plank. c:abwheel=ab-wheel-rollout c:pallof=cable-pallof-press c:birddog=bird-dog c:russian=russian-twist c:renegade=renegade-row c:hangknee=hanging-knee-raise c:revcrunch=reverse-crunches c:cablecrunch=cable-crunch c:vup=v-ups c:legraise=lying-leg-raise c:sideplank=side-plank. c:suitcase=suitcase-carry. c:copen=copenhagen-plank. s:doorway=doorway-chest-stretch. s:ohtri=overhead-triceps-stretch. s:thread=thread-the-needle. s:child=childs-pose. s:hanglat=bench-lat-stretch. s:catcow=cat-cow. s:couch=bench-couch-stretch. s:frog=frog-stretch. s:wallcalf=standing-calf-stretch. s:xbody=cross-body-shoulder-stretch. s:uptrap=neck-side-stretch. lowfly=cable-fly~ hifly=cable-fly~ incmach=chest-press-machine~ machrow=close-grip-lat-pulldown~ machpull=lat-pulldown~ meadows=t-bar-row~ cablepull=straight-arm-pulldown~ lyface=face-pull~ slider=ball-leg-curl~ leanlat=cable-lateral-raise~ platefront=dumbbell-front-raise~ bayes=cable-curl~ french=cable-overhead-tricep-extension~ ropepush=tricep-pushdown~ jm=close-grip-bench-press~ tap=high-plank.~ c:shoulderTap=high-plank.~ c:bodysaw=plank.~ c:decsit=decline-crunch~ c:cableside=dumbbell-side-bend~ incabfly=incline-dumbbell-fly~ pinbench=bench-press~ smithbss=bulgarian-split-squat~ hatfield=bulgarian-split-squat~ snrdl=romanian-deadlift~ ghr=nordic-hamstring-curl~ lypush=tricep-pushdown~ sapreach=machine-preacher-curl~ c:toesbar=hanging-knee-raise~ c:increv=reverse-crunches~ s:hamstr=standing-forward-fold.~ s:fig4=banded-figure-4-stretch.~`.split(" ").map(s=>{const [id,v]=s.split("="),src=v.replace(/[.~]/g,"");return[id,{src:`demo/${src}.webp`,one:v.includes("."),near:v.includes("~")}]}));
 const demoSrc=d=>`--src:url(${d.src})`;
 const demoPic=(d,still)=>`<i style="${demoSrc(d)}"></i>${d.one||still?"":`<i style="${demoSrc(d)}"></i>`}`;
 // A tappable picture of the exercise. still: first pose only, for small pictures in lists. Falls back to nothing.
@@ -995,7 +1020,7 @@ function tipsHTML(e){
 const PAT={mid:"press",upper:"press",lower:"press",outer:"press",tempo:"press",fly:"fly","upper fly":"fly","lower fly":"fly",lat:"vpull","lat iso":"latiso",row:"row","mid back":"row",rear:"rear",hinge:"hinge",traps:"traps",
   quad:"squat","quad press":"squat",step:"squat","single leg":"lunge",ham:"hamhinge","ham iso":"legcurl",glute:"glute",calf:"calf","quad iso":"quadiso",
   front:"ohp",overhead:"ohp","front machine":"ohp",rotation:"ohp",side:"side","side cable":"side","side row":"side","front iso":"frontiso",stability:"core",control:"rear",
-  bi:"curl","bi stretch":"curl","bi cable":"curl","bi short":"curl",chin:"curl",brachialis:"hammer",forearm:"hammer",tri:"ext","tri long":"ext","tri press":"tripress"};
+  power:"power",bi:"curl","bi stretch":"curl","bi cable":"curl","bi short":"curl",chin:"curl",brachialis:"hammer",forearm:"hammer",tri:"ext","tri long":"ext","tri press":"tripress"};
 const EQN={b:"Barbell",d:"Dumbbell",m:"Machine",c:"Cable",w:"Bodyweight"};
 let swapOpen=null,swapAll=false;
 let exOpen=new Set(),exLast=null; // Train list: finished lifts you opened again, and the lift you last logged (stays open)
@@ -1078,7 +1103,7 @@ function liftTrend(id,upto=today()){
 const rxOn=id=>{const r=P.rx?.[id];return r&&!r.reset&&today()<r.end?r:null};
 const rxQuiet=id=>{const r=P.rx?.[id];return!!r&&today()<shift(r.end,14)};
 function stallCalls(ids){
-  const out=[];for(const id of new Set(ids)){if(!EXM[id]||rxQuiet(id)||(P.stallNo?.[id]&&today()<P.stallNo[id]))continue;const t=liftTrend(id);if(t&&t.stalled)out.push(t)}
+  const out=[];for(const id of new Set(ids)){if(!EXM[id]||EXM[id].focus==="power"||rxQuiet(id)||(P.stallNo?.[id]&&today()<P.stallNo[id]))continue;const t=liftTrend(id);if(t&&t.stalled)out.push(t)}
   return out.sort((a,b)=>b.weeks-a.weeks);
 }
 // The new rep range for a switch: heavy work goes to 6–8, moderate to 10–12, light back to 6–8.
@@ -1128,14 +1153,14 @@ function sug(x,before,log){
 /* Starting weights: each lift's estimated max as a share of a max the person entered.
    Dumbbell and single-side cable shares are per hand or side. These are conservative starting points. */
 const SHARE={
- bench:"decbench .95,smithinc .7,incmach .65,cabpress .15,landmine .25,svend .1,hifly .12,incfly .15,jm .55,dbskull .14,ropepush .3,ohcable .25,machdip .6,pendlay .7,tbarrow .6,sealrow .27,meadows .3,bench 1,incbar .8,incdb .32,dbbench .38,machpress .75,cablefly .14,pec .45,lowfly .11,dbfly .16,closebench .85,skull .35,ohext .2,pushdown .33,french .26,kick .08,row .75,dbrow .33,tbar .55,csrow .27,face .25,dbpull .28,shrug .33",
+ bench:"decbench .95,smithinc .7,incmach .65,cabpress .15,landmine .25,svend .1,hifly .12,incfly .15,jm .55,dbskull .14,ropepush .3,ohcable .25,machdip .6,pendlay .7,tbarrow .6,sealrow .27,meadows .3,bench 1,incbar .8,incdb .32,dbbench .38,machpress .75,cablefly .14,pec .45,lowfly .11,dbfly .16,closebench .85,skull .35,ohext .2,pushdown .33,french .26,kick .08,row .75,dbrow .33,tbar .55,csrow .27,face .25,dbpull .28,shrug .33,incabfly .11,pinbench .85,lypush .28",
  lat:"machpull 1,singlepull .45,neutralpull .95,machrow .9,pulldown 1,cablepull .4,straight .4,cablerow .95",
  ohp:"smithohp .9,dbstand .35,zpress .85,machlat .3,leanlat .07,cablerear .08,platefront .2,cablefront .15,ohp 1,pushpress 1.2,dbohp .38,machohp .85,lat .12,cablelat .08,rear .11,revpec .5,front .14,upright .22,arnold .32,lyface .4",
- squat:"fsquat .8,hack .9,smithsq .85,revlunge .15,dbsplit .14,seatcurl .3,glutebr .8,abduct .45,seatcalf .45,dbcalf .12,squat 1,press 1.5,goblet .32,lunge .15,legcurl .32,legext .4,hip .9,dbrdl2 .24",
- dead:"rackpull 1.1,goodam .4,sumo .95,bbshrug .6,dead 1,rdl .7,dbrdl .22",
- curl:"ezcurl 1,spider .32,conc .3,bayes .3,revcurl .65,ropehammer .7,wristcurl .3,curl 1,dbcurl .36,hammer .46,altcurl .42,cablecurl .85,preach .75"};
+ squat:"fsquat .8,hack .9,smithsq .85,revlunge .15,dbsplit .14,seatcurl .3,glutebr .8,abduct .45,seatcalf .45,dbcalf .12,squat 1,press 1.5,goblet .32,lunge .15,legcurl .32,legext .4,hip .9,dbrdl2 .24,smithbss .35,hatfield .5",
+ dead:"rackpull 1.1,goodam .4,sumo .95,bbshrug .6,dead 1,rdl .7,dbrdl .22,clean .4,snrdl .55",
+ curl:"ezcurl 1,spider .32,conc .3,bayes .3,revcurl .65,ropehammer .7,wristcurl .3,curl 1,dbcurl .36,hammer .46,altcurl .42,cablecurl .85,preach .75,sapreach .28"};
 const SH={};for(const b in SHARE)SHARE[b].split(",").forEach(x=>{const [id,r]=x.trim().split(" ");SH[id]=[b,+r]});
-const ONEDB=["goblet","dbpull","ohext","dbrow","svend","platefront","dbcalf"],SIDE=["cablefly","lowfly","cablelat","cabpress","hifly","leanlat","cablerear","singlepull","bayes"],NOPLATE=["landmine","meadows"];
+const ONEDB=["goblet","dbpull","ohext","dbrow","svend","platefront","dbcalf"],SIDE=["cablefly","lowfly","cablelat","cabpress","hifly","leanlat","cablerear","singlepull","bayes","incabfly"],NOPLATE=["landmine","meadows","hatfield"];
 /* ---------- units: saved weights are always pounds. Only what's shown and typed changes. ---------- */
 const KG=0.45359237;
 const isKg=()=>P.units==="kg",wU=()=>isKg()?"kg":"lb";
@@ -1200,7 +1225,7 @@ function lastFor(id,before,top){
 }
 // In kg, a jump from a weight logged in pounds lands on a loadable kg weight. In lb, nothing changes.
 const prog=(lb,e)=>isKg()?wRound(lb,e):lb;
-const incFor=e=>e.id==="dead"||(e.day==="legs"&&e.type==="c")?10:5;
+const incFor=e=>e.id==="dead"||(e.day==="legs"&&e.type==="c"&&!["clean","smithbss","hatfield"].includes(e.id))?10:5;
 const FIRST_TIME="First time: pick a weight you could lift for about 2 more reps than the goal.";
 function suggest(x,before,log){
   const r=suggestBack(x,before);if(!x.top)return r;
@@ -1217,6 +1242,7 @@ function suggestBack(x,before){
   const L=lastFor(x.e.id,before),n=x.top?x.sets-1:x.sets;
   if(!L)return{w:x.top?"":st.w,r:st.w&&!x.top?x.hi:x.lo,text:st.w&&!x.top?(isDirect(x.e)?`Starting weight from your ${basis(x.e)}. Aim to finish with about 2 reps left.`:`Rough starting weight, estimated from your ${basis(x.e)}. Adjust so you finish with about 2 reps left.`):x.e.eq==="w"||x.top?"":FIRST_TIME};
   const top=Math.max(...L.sets.map(s=>+s.w||0)),best=L.sets.filter(s=>(+s.w||0)===top),hit=best.length>=n&&best.every(s=>s.r>=(x.top?x.lo:x.hi));
+  if(isJump(x.e))return{w:"",r:x.hi,text:`Last time (${nice(L.date)}): ${L.sets.map(s=>s.r).join(", ")}. Same reps, but try to jump ${x.e.id==="bjump"?"farther":"higher"}.`};
   const last=`Last time (${nice(L.date)}): ${L.sets.map(s=>(s.w?wShow(s.w)+"×":"")+s.r).join(", ")}.`,minr=Math.min(...best.map(s=>+s.r));
   if(x.e.eq==="w"&&!top){if(hit&&x.hi<=10&&(x.e.id==="dips"||x.e.id==="wchin")){const st=wStep(x.e);return{w:st,r:x.lo,text:last+` You hit every rep, so try adding ${wTxt(st)}.`}}return{w:"",r:Math.min(minr+1,30),text:last+" Add a rep to each set."}}
   if(hit){const inc=x.top?wStep(x.e,0,true):wStep(x.e),rs=best.map(s=>s.rir),known=rs.every(v=>typeof v==="number");
@@ -1307,7 +1333,7 @@ const setupNote=()=>P.setup||setupX()?"":`<div class="notice row between" id="se
 // Goals sections: Training is open the first time, then each remembers its own state.
 const gOpen={};for(const [k,d] of [["train",false],["body",false],["app",false]]){let v=null;try{v=localStorage.getItem("ui-fold-"+k)}catch(e){}gOpen[k]=v==null?d:v==="1"}
 
-/* Core and stretching. Core: 3 moves a day, one from each of the day's movement types, rotating weekly. Stretch: the muscles that day trained. */
+/* Core and stretching. Core: 3 moves a day, one from each of the day's movement types, rotating weekly. Moves marked alt are only swapped in, never picked. Stretch: the muscles that day trained. */
 const CORE=`plank|Front plank|brace|w|3 × 40 sec|40||Squeeze your glutes, ribs down, straight line from head to heels|ab1
 deadbug|Dead bug|brace|w|3 × 8 per side||1|Low back pressed into the floor, move slowly|ab1
 hollow|Hollow hold|brace|w|3 × 25 sec|25||Arms overhead, shoulders and legs just off the floor|ab1
@@ -1330,7 +1356,10 @@ sideplank|Side plank|side|w|3 × 30 sec per side|30|1|Hips high, body in a strai
 suitcase|Suitcase carry|side|d|3 × 30 sec per side|30|1|One heavy dumbbell, walk tall without leaning|ob1 ab.3 fa.6 ub.3
 copen|Copenhagen plank|side|w|3 × 20 sec per side|20|1|Top leg on a bench, bottom leg off the floor|ob1 ab.3 gl.3
 cableside|Cable side bend|side|c|3 × 12 per side||1|Bend away from the cable, slow on the way back|ob1 ab.2
-sidecrunch|Side-plank hip dip|side|w|3 × 10 per side||1|From a side plank, lower your hip and drive it up|ob1 ab.3`.split("\n").map(l=>{const [id,name,kind,eq,dose,sec,side,cue,mus]=l.split("|");return{id,name,kind,eq,dose,sec:+sec||0,side:!!side,cue:cue.trim(),mus:Object.fromEntries(mus.split(" ").map(t=>[t.slice(0,2),+t.slice(2)]))}});
+sidecrunch|Side-plank hip dip|side|w|3 × 10 per side||1|From a side plank, lower your hip and drive it up|ob1 ab.3
+toesbar|Toes to bar|flex|w|3 × 8|||Lift your toes to the bar, lower for 3 seconds, no swinging. Bend your knees to make it easier|ab1 fa.4|alt
+increv|Incline reverse crunch|flex|d|3 × 10|||Head at the high end of an incline bench, curl your knees to your chest, lower for 3 seconds|ab1|alt
+zercher|Zercher carry|brace|b|3 × 30 sec|30||Barbell in the crooks of your elbows, ribs down, slow steps. No room? March in place|ab1 ob.4 ub.4 bi.3|alt`.split("\n").map(l=>{const [id,name,kind,eq,dose,sec,side,cue,mus,alt]=l.split("|");return{alt:!!alt,id,name,kind,eq,dose,sec:+sec||0,side:!!side,cue:cue.trim(),mus:Object.fromEntries(mus.split(" ").map(t=>[t.slice(0,2),+t.slice(2)]))}});
 const COREM=Object.fromEntries(CORE.map(c=>[c.id,c]));
 const COREDAY={chest:["brace","flex","side"],back:["brace","rotate","flex"],legs:["side","rotate","brace"],shoulders:["flex","side","rotate"],arms:["brace","rotate","flex"]};
 const STRETCH=`doorway|Doorway chest stretch|chest|30|1|Forearm on the door frame at shoulder height, step through until you feel the chest open|Chest
@@ -1356,7 +1385,7 @@ const STRM=Object.fromEntries(STRETCH.map(x=>[x.id,x]));
 function weekIdx(){return Math.floor((Date.parse(today())/864e5+3)/7)}
 function corePlan(day){
   const ok=EQUIP[P.equip][1],sw=P.coreSw?.[day]||{},used=[];
-  return(COREDAY[day]||[]).map((kind,i)=>{const pool=CORE.filter(c=>c.kind===kind&&ok.includes(c.eq));let c=COREM[sw[i]];
+  return(COREDAY[day]||[]).map((kind,i)=>{const pool=CORE.filter(c=>!c.alt&&c.kind===kind&&ok.includes(c.eq));let c=COREM[sw[i]];
     if(!c||c.kind!==kind||!ok.includes(c.eq)||used.includes(c))c=pool.filter(x=>!used.includes(x))[(weekIdx()+i+Object.keys(SPLITS).indexOf(day))%Math.max(1,pool.filter(x=>!used.includes(x)).length)];
     if(c)used.push(c);return c?{c,i}:null}).filter(Boolean);
 }
@@ -1470,9 +1499,9 @@ function vLift(){
     <p class="num">${x.top?`1 top set of ${x.top}, then ${x.sets-1} sets of ${x.lo}–${x.hi}`:`${x.sets} sets of ${x.lo===x.hi?x.lo:x.lo+"–"+x.hi} reps`}, ${x.pair?`superset with ${esc(x.pair.toLowerCase())}`:`rest ${x.rest} sec`}</p>${x.rx?`<div class="row rxrow"><span class="pill">Rep switch until ${esc(nice(x.rx.end))}</span><button class="text" id="rxe-${x.e.id}" data-act="rxend" data-id="${x.e.id}">End it now</button></div>`:""}<p class="small mute">${x.e.cue?esc(x.e.cue)+". ":""}${esc(s.text)}</p>
     ${x.e.eq==="b"&&!NOPLATE.includes(x.e.id)?`<div class="load" id="load-${x.e.id}">${loadHTML(cw)}</div>`:""}
     ${(()=>{const t=+(s.tw||s.w)||0;return i===0||(x.e.eq==="b"&&x.e.type==="c"&&t>=95)?wuHTML(x.e,t):""})()}
-    <div class="set sethead"><span>Set</span><span>${wLabel(x.e)}</span><span>Reps</span><span></span></div>
+    <div class="set sethead"><span>Set</span><span>${isJump(x.e)?"Weight":wLabel(x.e)}</span><span>Reps</span><span></span></div>
     ${Array.from({length:n},(_,j)=>{const z=sets[j]||{},tp=!!x.top&&j===0,pw=tp?s.tw||"":s.w,pr=tp?x.top:s.r,a=`data-ex="${x.e.id}" data-j="${j}"`;return `<div class="set${z.done?" done":""}"><b class="num">${tp?"Top":j+1}</b>
-      <input id="w-${x.e.id}-${j}" ${a} data-in="w" type="number" inputmode="decimal" min="0" step="any" aria-label="${esc(x.e.name)} set ${j+1} ${isKg()?"kilograms":"pounds"}" placeholder="${pw!==""&&pw!=null?wShow(pw):x.e.eq==="w"?"0":wU()}" value="${esc(wShow(z.w)??"")}">
+      ${isJump(x.e)?`<span class="small mute">Bodyweight</span>`:`<input id="w-${x.e.id}-${j}" ${a} data-in="w" type="number" inputmode="decimal" min="0" step="any" aria-label="${esc(x.e.name)} set ${j+1} ${isKg()?"kilograms":"pounds"}" placeholder="${pw!==""&&pw!=null?wShow(pw):x.e.eq==="w"?"0":wU()}" value="${esc(wShow(z.w)??"")}">`}
       <input id="r-${x.e.id}-${j}" ${a} data-in="r" type="number" inputmode="numeric" min="0" aria-label="${esc(x.e.name)} set ${j+1} reps" placeholder="${pr}" value="${esc(z.r??"")}">
       <button class="ok" id="ok-${x.e.id}-${j}" ${a} data-act="done" data-sw="${pw!==""&&pw!=null?wShow(pw):""}" data-sr="${pr}" data-top="${tp?1:""}" data-rest="${x.rest}" data-eq="${x.e.eq}" aria-pressed="${!!z.done}">${z.done?"✓ Done":"Log set"}</button></div>${z.done&&rirAsk&&rirAsk.ex===x.e.id&&rirAsk.j===j?`<div class="rir" role="group" aria-label="How many more reps could you have done?"><span>Reps left?</span>${[0,1,2,3,4].map(n=>`<button id="rir-${x.e.id}-${j}-${n}" data-act="rir" ${a} data-v="${n}" aria-label="${n===4?"4 or more":n} reps left">${n===4?"4+":n}</button>`).join("")}</div>`:""}`}).join("")}
     <div><button class="text" id="add-${x.e.id}" data-act="addset" data-ex="${x.e.id}" data-n="${n}">Add a set</button></div></article>`}).join("")})()}
@@ -1580,7 +1609,7 @@ function vRest(day,pl,log){
   else nx=`<p><span>Next</span><b>Core, then stretches</b><span>All your lifts are done.</span></p>`;
   return `<div class="frest" id="fview"><div class="frtop"><span class="num">${x0?.top&&L.j===0?"Top set":"Set "+(L.j+1)} done: ${setTxt(L.z)}</span><button class="text" id="fredit" data-act="fsedit" ${a}>Edit</button>${fExitB}</div>
   <div class="frc"><span>Rest</span><b id="frt" role="timer">${restTxt()}</b><div class="row"><button id="frminus" data-act="radj" data-v="-15" aria-label="15 seconds less rest">−15 s</button><button id="frplus" data-act="radj" data-v="15" aria-label="15 seconds more rest">+15 s</button></div></div>
-  ${P.askRir!==false?`<div class="frir" role="group" aria-label="How many more reps could you have done?"><h2>How many reps did you have left?</h2><div>${[0,1,2,3,4].map(v=>`<button id="rir-${v}" data-act="rir" ${a} data-v="${v}" aria-pressed="${L.z.rir===v}" aria-label="${v===4?"4 or more":v} reps left">${v===4?"4+":v}</button>`).join("")}</div></div>`:"<div></div>"}
+  ${P.askRir!==false&&!JUMPS.includes(L.ex)?`<div class="frir" role="group" aria-label="How many more reps could you have done?"><h2>How many reps did you have left?</h2><div>${[0,1,2,3,4].map(v=>`<button id="rir-${v}" data-act="rir" ${a} data-v="${v}" aria-pressed="${L.z.rir===v}" aria-label="${v===4?"4 or more":v} reps left">${v===4?"4+":v}</button>`).join("")}</div></div>`:"<div></div>"}
   <div class="frnext">${nx}</div>
   <button class="primary flog" id="frgo" data-act="rgo">${x?"Lift now":"Start core"}</button></div>`;
 }
@@ -1602,7 +1631,7 @@ function fLiftHTML(day,pl,x,i,log,foot){
     one=`<div class="fone" id="fset">${head}<p class="fsub num"><span>${ed>=0?"Edit ":""}${ed>=0?"set":"Set"} ${j+1} of ${n}${tp?", the heavy one":""}${pi?", superset":""}</span><span>Lift ${i+1} of ${pl.length}</span></p>
     <p class="fwhy" id="fwhy">${esc((nt?"Your note: "+nt:why||"").trim())}</p>
     <div class="fviz${dm?"":" solo"}">${dm}${load}</div>
-    ${step("fw",wLabel(x.e),fd.w,x.e.eq==="w"?"0":wU(),"decimal","Less weight","More weight")}${step("fr","Reps",fd.r,tp?x.top:s.r,"numeric","One rep fewer","One rep more")}
+    ${isJump(x.e)?"":step("fw",wLabel(x.e),fd.w,x.e.eq==="w"?"0":wU(),"decimal","Less weight","More weight")}${step("fr","Reps",fd.r,tp?x.top:s.r,"numeric","One rep fewer","One rep more")}
     <div><button class="primary flog" id="flog" data-act="flog" data-ex="${x.e.id}" data-j="${j}">${ed>=0?"Save set":"Done"}</button>${ed>=0?`<div class="row between"><button class="text" id="fcancel" data-act="fcancel">Cancel</button><button class="text" id="funlog" data-act="funlog">Mark not done</button></div>`:""}</div></div>`}
   else one=`<div class="fone" id="fset">${head}<p class="fsub num"><span>All ${sets.filter(z=>z&&z.done).length} sets done</span><span>Lift ${i+1} of ${pl.length}</span></p><p></p><div class="fviz${dm?"":" solo"}">${dm}${cue}</div>
     <div class="fall"><button class="primary" id="fnextl" data-act="fgo" data-v="${i+1}">${i===pl.length-1?"On to core":"Next lift"}</button><button id="add-${x.e.id}" data-act="addset" data-ex="${x.e.id}" data-n="${n}">Add a set</button></div></div>`;
@@ -2204,7 +2233,18 @@ ropepush tr1
 ohcable tr1
 dbskull tr1
 jm tr1 ch.4
-machdip tr1 ch.4 fd.3`.split("\n").forEach(l=>{const [id,...t]=l.split(" ");EXMUS[id]=Object.fromEntries(t.map(x=>[x.slice(0,2),+x.slice(2)]))});
+machdip tr1 ch.4 fd.3
+incabfly ch1 fd.4
+pinbench ch1 tr.7 fd.4
+clean gl.8 qu.7 ub.7 ha.5 lb.4 fa.4 ca.3
+vjump qu.6 gl.6 ca.5
+bjump gl.7 qu.5 ha.4 ca.4
+smithbss qu1 gl.8
+hatfield qu1 gl.8
+snrdl ha1 gl.8 lb.6 ub.6 fa.5
+ghr ha1 gl.4 ca.2
+lypush tr1
+sapreach bi1`.split("\n").forEach(l=>{const [id,...t]=l.split(" ");EXMUS[id]=Object.fromEntries(t.map(x=>[x.slice(0,2),+x.slice(2)]))});
 /* Your own lifts: kept in profile.custom with ids that start with "u-", so they never clash with built-in lifts.
    They're merged into EX, EXM and EXMUS after the profile loads and after every change. Safe to run any number of times.
    Deleted ones stay merged (marked deleted) so old logs keep their name; they're only hidden from pickers. */
@@ -3119,7 +3159,7 @@ function setRec(ex,j){const day=curDay(),k=wkey(today(),day);const w=W[k]||(W[k]
 const dayRec=d=>D[d]||(D[d]={foods:[]});
 /* Logging a set. The Train page and workout mode both call these, so they write the same data. w is pounds ("" for no added weight). */
 function logSet(ex,j,w,r){const {k,s}=setRec(ex,j),x=plan(W[k].day).find(y=>y.e.id===ex);
-  s.w=w;s.r=r;s.done=true;s.t=Date.now();s.top=!!x?.top&&j===0;rirAsk=P.askRir!==false?{ex,j}:null;startRest(x?x.rest:90,nextUp());
+  s.w=w;s.r=r;s.done=true;s.t=Date.now();s.top=!!x?.top&&j===0;rirAsk=P.askRir!==false&&!JUMPS.includes(ex)?{ex,j}:null;startRest(x?x.rest:90,nextUp());
   W[k].planned=plannedSets(W[k].day,W[k].ex);save("w-"+k);return k}
 function unlogSet(ex,j){const {k,s}=setRec(ex,j);s.done=false;delete s.t;if(rirAsk&&rirAsk.ex===ex&&rirAsk.j===j)rirAsk=null;W[k].planned=plannedSets(W[k].day,W[k].ex);save("w-"+k);return k}
 
