@@ -1,6 +1,7 @@
 // Keeps the app working without signal, and shows rest-timer alerts sent by the push server, even when the phone is locked.
 const SHELL = "io-shell-v1";
 const LIBS = "io-libs-v1";
+const DEMO = "io-demo-v1"; // exercise drawings, kept once seen
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 // Versioned files from these hosts never change, so they are served from the cache once saved.
 const LIB_HOSTS = ["www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com", "cdn.jsdelivr.net"];
@@ -11,7 +12,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("io-") && k !== SHELL && k !== LIBS).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("io-") && ![SHELL, LIBS, DEMO].includes(k)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -37,9 +38,9 @@ function own(req) {
   }));
 }
 
-// Libraries and fonts: the cache first, the network only the first time.
-function lib(req) {
-  return caches.open(LIBS).then((c) => c.match(req).then((hit) => hit || fetch(req).then((r) => {
+// Libraries, fonts and exercise drawings: the cache first, the network only the first time.
+function lib(req, name = LIBS) {
+  return caches.open(name).then((c) => c.match(req).then((hit) => hit || fetch(req).then((r) => {
     if (r.ok || r.type === "opaque") c.put(req, r.clone());
     return r;
   })));
@@ -50,6 +51,7 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (req.mode === "navigate" && url.origin === location.origin) return e.respondWith(page(req));
+  if (url.origin === location.origin && url.pathname.includes("/demo/")) return e.respondWith(lib(req, DEMO));
   if (url.origin === location.origin && !url.pathname.endsWith("sw.js")) return e.respondWith(own(req));
   if (LIB_HOSTS.includes(url.hostname) && (url.hostname !== "www.gstatic.com" || url.pathname.startsWith("/firebasejs/"))) return e.respondWith(lib(req));
 });
