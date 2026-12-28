@@ -730,7 +730,11 @@ revhyper|Reverse hyperextension|legs|i|m|glute|Hips at the edge of the pad, rais
 kbswing|Kettlebell swing|legs|c|d|hinge|Snap your hips forward, let the bell float to chest height
 sledpush|Sled push|legs|c|m|quad|Lean in, arms braced, drive with short steps. One rep is one length of the turf
 boxjump|Box jump|legs|c|w|power|Jump onto the box, land softly, step back down
-trxrow|TRX row|back|c|w|row|Lean back in a straight line, pull your chest to your hands. Walk your feet forward to make it harder`.split("\n").map(l=>{const [id,name,day,type,eq,focus,cue]=l.split("|");return{id,name,day,type,eq,focus,cue,alt:true}}));
+trxrow|TRX row|back|c|w|row|Lean back in a straight line, pull your chest to your hands. Walk your feet forward to make it harder
+pendsq|Pendulum squat|legs|c|m|quad press|Back flat on the pad, sink as deep as you can control
+beltsq|Belt squat|legs|c|m|quad|Belt low on your hips, stay tall and sit straight down
+beltrdl|Belt squat Romanian deadlift|legs|c|m|ham|Belt on, soft knees, push your hips back until your hamstrings stretch
+adduct|Hip adductor machine|legs|i|m|glute|Squeeze your knees together, pause, then open slowly`.split("\n").map(l=>{const [id,name,day,type,eq,focus,cue]=l.split("|");return{id,name,day,type,eq,focus,cue,alt:true}}));
 const EXM=Object.fromEntries(EX.map(e=>[e.id,e]));
 const SPLITS={chest:["Chest","red"],back:["Back","blue"],legs:["Legs","yellow"],shoulders:["Shoulders","green"],arms:["Arms","grey"]};
 const DAYN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -977,6 +981,10 @@ revhyper|Lie chest down with your hips at the edge and hold the handles|Raise yo
 kbswing|Bell a foot in front of you, hinge and hike it back between your legs|Snap your hips forward and let your arms stay loose|Squatting the bell up or lifting it with your arms
 sledpush|Hands on the posts, body leaning in, back flat|Drive through the balls of your feet and keep the sled moving|Letting your hips rise and your back round
 boxjump|Stand a short step from a box you can land on easily|Swing your arms, jump, land softly with your whole foot on the box, then step down|Picking a box so high that you land in a deep squat
+pendsq|Shoulders under the pads, feet mid platform|Lower slowly, pause at the bottom, then press through your whole foot|Letting your hips roll off the pad at the bottom
+beltsq|Belt snug, feet shoulder width, light grip on the handles|Release the safety, sit straight down, then stand all the way up|Pulling yourself up with your arms
+beltrdl|Stand tall with the belt low on your hips|Push your hips back with a flat back, then drive them forward|Squatting down instead of pushing the hips back
+adduct|Set the start width to a stretch you can control|Squeeze your knees together, pause, then let them open slowly|Starting too wide and bouncing out of the stretch
 trxrow|Straps at mid length, body straight from head to heels|Pull your elbows back and squeeze your shoulder blades together|Letting your hips sag
 preach|Set the seat so your armpits rest on the pad's top edge|Curl up without lifting your arms off the pad, then lower for about 2 seconds|Cutting the bottom short
 sapreach|Set the pad so your armpit rests on its top edge|Curl up without lifting your arm off the pad, then lower for about 2 seconds|Cutting the bottom short
@@ -2266,7 +2274,11 @@ revhyper gl1 ha.7 lb.6
 kbswing gl1 ha.8 lb.4 fa.3
 sledpush qu1 gl.8 ca.5
 boxjump qu.6 gl.6 ca.5
-trxrow ub1 la.6 bi.4`.split("\n").forEach(l=>{const [id,...t]=l.split(" ");EXMUS[id]=Object.fromEntries(t.map(x=>[x.slice(0,2),+x.slice(2)]))});
+trxrow ub1 la.6 bi.4
+pendsq qu1 gl.5
+beltsq qu1 gl.7
+beltrdl ha1 gl.8
+adduct gl.5 ha.3`.split("\n").forEach(l=>{const [id,...t]=l.split(" ");EXMUS[id]=Object.fromEntries(t.map(x=>[x.slice(0,2),+x.slice(2)]))});
 /* Your own lifts: kept in profile.custom with ids that start with "u-", so they never clash with built-in lifts.
    They're merged into EX, EXM and EXMUS after the profile loads and after every change. Safe to run any number of times.
    Deleted ones stay merged (marked deleted) so old logs keep their name; they're only hidden from pickers. */
